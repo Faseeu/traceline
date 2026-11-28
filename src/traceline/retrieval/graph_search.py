@@ -19,6 +19,9 @@ def find_path(
     disabled: frozenset[str] = frozenset(),
     cost_fn: Callable[[Edge], float] = default_cost,
 ) -> SearchResult:
+
+    # CHECKS
+
     if not graph.has_node(source) or not graph.has_node(target):
         return SearchResult(found=False, reason="unknown_node")
 
@@ -27,6 +30,8 @@ def find_path(
 
     if target in disabled:
         return SearchResult(found=False, reason="target_disabled")
+
+    # DATA HOLDERS
     heap = []
     best = {}
     came_from = {}
@@ -36,8 +41,8 @@ def find_path(
     best[source] = 0
     heap_item = (best[source], next(counter), source)
     hq.heappush(heap, heap_item)
-    # print(heap, best, came_from)
 
+    # Actual search of the nodes
     while heap:
         cost, _, node = hq.heappop(heap)
         if cost > best[node]:
@@ -45,15 +50,38 @@ def find_path(
         nodes_expanded += 1
 
         if node == target:
+            path_nodes = []
+            path_edges = []
+            path_nodes.append(target)
+
+            while node != source:
+                current_node, cur_edge = came_from[node]
+                path_edges.append(cur_edge)
+                path_nodes.append(current_node)
+                node = current_node
+
             return SearchResult(
-                found=True, total_cost=cost, nodes_expanded=nodes_expanded
+                found=True,
+                path_edges=path_edges[::-1],
+                path_nodes=path_nodes[::-1],
+                total_cost=cost,
+                nodes_expanded=nodes_expanded,
             )
 
-        return SearchResult(
-            found=False, reason="no_route", nodes_expanded=nodes_expanded
-        )
+        items = graph.edges_from(node, directed=directed)
+        for n in items:
+            edge, neighbour = n
+            if neighbour in disabled:
+                continue
+            new_cost = cost + cost_fn(edge)
 
-    # TODO: expand neighbours
+            if new_cost < best.get(neighbour, float("inf")):
+                best[neighbour] = new_cost
+                came_from[neighbour] = (node, edge.id)
+                item = (new_cost, next(counter), neighbour)
+                hq.heappush(heap, item)
+
+    return SearchResult(found=False, reason="no_route", nodes_expanded=nodes_expanded)
 
 
 def neighborhood(
@@ -110,4 +138,10 @@ if __name__ == "__main__":
     )
 
     print(find_path(g, "Viktor", "Account99"))
+    print(find_path(g, "Viktor", "Account99", disabled=frozenset({"ShellCorp"})))
+    print(
+        find_path(
+            g, "Viktor", "Account99", disabled=frozenset({"ShellCorp", "BurnerPhone"})
+        )
+    )
     print(find_path(g, "Viktor", "Viktor"))
