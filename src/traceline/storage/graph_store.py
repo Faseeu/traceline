@@ -39,7 +39,7 @@ class GraphStore:
             result.append((self._edges[key], neighbour))
 
         if not directed:
-            for _, neighbour, key in self._g.in_edges(node_id, keys=True):
+            for neighbour, _, key in self._g.in_edges(node_id, keys=True):
                 result.append((self._edges[key], neighbour))
 
         return result

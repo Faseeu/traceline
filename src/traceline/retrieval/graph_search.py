@@ -1,4 +1,5 @@
 import heapq as hq
+from collections import deque
 from collections.abc import Callable
 from itertools import count
 
@@ -45,11 +46,13 @@ def find_path(
     # Actual search of the nodes
     while heap:
         cost, _, node = hq.heappop(heap)
-        if cost > best[node]:
+        if (
+            cost > best[node]
+        ):  # If cost is greater then wat was stored then it is skipped
             continue
         nodes_expanded += 1
 
-        if node == target:
+        if node == target:  # If we found the target
             path_nodes = []
             path_edges = []
             path_nodes.append(target)
@@ -60,6 +63,7 @@ def find_path(
                 path_nodes.append(current_node)
                 node = current_node
 
+            # We reverse the orders cuz we entered the nodes and edges in reverse before
             return SearchResult(
                 found=True,
                 path_edges=path_edges[::-1],
@@ -68,16 +72,27 @@ def find_path(
                 nodes_expanded=nodes_expanded,
             )
 
+        # This literally returns list[(edge, neighbour)]
         items = graph.edges_from(node, directed=directed)
+
         for n in items:
             edge, neighbour = n
             if neighbour in disabled:
+                # If we find that a node in our nodes close
+                # to current one is disabled and we cant pass through it
+                # so we skip it
                 continue
             new_cost = cost + cost_fn(edge)
 
+            # Default unvisited nodes to inf so the first path is always accepted.
+            # Update best cost, path history, and heap only if a cheaper route is found.
             if new_cost < best.get(neighbour, float("inf")):
+                # If the previous condition is true we assign a value
                 best[neighbour] = new_cost
+                # We store it so we can know which nodes are connected
+                # to our current one
                 came_from[neighbour] = (node, edge.id)
+
                 item = (new_cost, next(counter), neighbour)
                 hq.heappush(heap, item)
 
@@ -91,7 +106,34 @@ def neighborhood(
     *,
     directed: bool = False,
     disabled: frozenset[str] = frozenset(),
-) -> dict[str, int]: ...  # node_id -> hops from source
+) -> dict[str, int]:  # node_id -> hops from source
+    hops = {}
+    if k < 0:
+        return {}
+    if not graph.has_node(source):
+        return {}
+    if source in disabled:
+        return {}
+
+    hops[source] = 0
+    queue = deque([source])
+    while queue:
+        node = queue.popleft()
+        if hops[node] == k:
+            continue
+
+        items = graph.edges_from(node, directed=directed)
+
+        for n in items:
+            _, neighbour = n
+            if neighbour in disabled:
+                continue
+            if neighbour in hops:
+                continue
+            hops[neighbour] = hops[node] + 1
+            queue.append(neighbour)
+
+    return hops
 
 
 if __name__ == "__main__":
@@ -145,3 +187,13 @@ if __name__ == "__main__":
         )
     )
     print(find_path(g, "Viktor", "Viktor"))
+    # print(neighborhood(g, "Viktor", 0))
+    # print(neighborhood(g, "Viktor", 1))
+    # print(neighborhood(g, "Viktor", 2))
+    # print(neighborhood(g, "Viktor", 2, disabled=frozenset({"ShellCorp"})))
+    # print(neighborhood(g, "Account99", 2, directed=True))
+
+    # print(neighborhood(g, "Account99", 1))
+
+    print(find_path(g, "Account99", "Viktor"))
+    print(find_path(g, "Account99", "Viktor", directed=True))
