@@ -107,6 +107,7 @@ def neighborhood(
     directed: bool = False,
     disabled: frozenset[str] = frozenset(),
 ) -> dict[str, int]:  # node_id -> hops from source
+    # CHECKS
     hops = {}
     if k < 0:
         return {}
@@ -114,7 +115,7 @@ def neighborhood(
         return {}
     if source in disabled:
         return {}
-
+    # Source is added because we start from here
     hops[source] = 0
     queue = deque([source])
     while queue:
@@ -125,11 +126,16 @@ def neighborhood(
         items = graph.edges_from(node, directed=directed)
 
         for n in items:
-            _, neighbour = n
+            _, neighbour = n # _ means the edge here. Its useless here
             if neighbour in disabled:
                 continue
             if neighbour in hops:
                 continue
+
+            # We added the current nodes hops plus one because
+            # that is the amount of hops that was needed to get
+            # to this node aand we added it to the back of the queue
+            # as we do in dry runs of BFS
             hops[neighbour] = hops[node] + 1
             queue.append(neighbour)
 
