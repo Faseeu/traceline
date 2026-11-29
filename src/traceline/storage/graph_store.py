@@ -8,6 +8,17 @@ class GraphStore:
         self._g = nx.MultiDiGraph()
         self._edges: dict[str, Edge] = {}
 
+    def nodes(self) -> list[Node]:
+        n = []
+        for _, node in self._g.nodes(data="data"):
+            n.append(node)
+
+        return n
+
+    def edges(self) -> list[Edge]:
+
+        return list(self._edges.values())
+
     def add_node(self, node: Node):
 
         self._g.add_node(node.id, data=node)

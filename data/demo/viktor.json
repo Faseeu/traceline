@@ -1,0 +1,53 @@
+{
+  "nodes": [
+    { "id": "Viktor", "label": "Viktor", "type": "person" },
+    { "id": "ShellCorp", "label": "ShellCorp", "type": "company" },
+    { "id": "BurnerPhone", "label": "BurnerPhone", "type": "device" },
+    { "id": "Account99", "label": "Account99", "type": "account" }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "Viktor",
+      "target": "ShellCorp",
+      "relation": "OWNS",
+      "confidence": 0.9,
+      "evidence": [
+        { "chunk_id": "doc1-p3", "quote": "Viktor is the sole owner of ShellCorp." }
+      ]
+    },
+    {
+      "id": "e2",
+      "source": "ShellCorp",
+      "target": "Account99",
+      "relation": "PAID",
+      "confidence": 0.8,
+      "evidence": [
+        { "chunk_id": "doc2-p1", "quote": "ShellCorp transferred funds to Account99." }
+      ]
+    },
+    {
+      "id": "e3",
+      "source": "Viktor",
+      "target": "BurnerPhone",
+      "relation": "USES",
+      "confidence": 0.7,
+      "evidence": [
+        { "chunk_id": "doc3-p2", "quote": "Viktor was seen using a prepaid phone." }
+      ]
+    },
+    {
+      "id": "e4",
+      "source": "BurnerPhone",
+      "target": "Account99",
+      "relation": "CALLED",
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "chunk_id": "doc3-p5",
+          "quote": "The prepaid phone called the bank about Account99."
+        }
+      ]
+    }
+  ]
+}
