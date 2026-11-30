@@ -1,0 +1,41 @@
+import streamlit as st
+import streamlit.components.v1 as components
+
+from interfaces.graph_view import render_graph_html
+from traceline.retrieval.graph_search import find_path
+from traceline.storage.graph_store import GraphStore
+from traceline.storage.loader import load_graph
+
+
+@st.cache_resource
+def get_graph() -> GraphStore:
+    return load_graph("data/demo/viktor.json")
+
+
+st.set_page_config(page_title="Traceline", layout="wide")
+st.title("Traceline")
+
+g = get_graph()
+node_ids = [n.id for n in g.nodes()]
+
+
+st.sidebar.header("Search")
+source = st.sidebar.selectbox("From", node_ids, index=0)
+target = st.sidebar.selectbox("To", node_ids, index=len(node_ids) - 1)
+directed = st.sidebar.checkbox("Follow edge direction only", value=False)
+
+result = find_path(g, source, target, directed=directed)
+
+if result.found:
+    st.success(" → ".join(result.path_nodes) + f"   (cost {result.total_cost:.2f})")
+else:
+    st.warning(f"No path found: {result.reason}")
+
+
+# st.write(len(g.edges()))
+html_string = render_graph_html(
+    g,
+    # highlight_nodes=frozenset(result.path_nodes),
+    # highlight_edges=frozenset(result.path_edges),
+)
+components.html(html_string, height=650)
