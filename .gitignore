@@ -3,3 +3,4 @@ graph.html
 __pycache__/
 .venv/
 graph2.html
+__pycache__
