@@ -3,24 +3,34 @@ name = "traceline"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "Faseeu", email = "faseuu92@gmail.com" }
-]
+authors = [{ name = "Faseeu", email = "faseuu92@gmail.com" }]
 requires-python = ">=3.12"
-dependencies = [
-    "networkx>=3.7",
-    "pydantic>=2.14.4",
-]
+dependencies = ["networkx>=3.7", "pydantic>=2.14.4"]
 
 [project.scripts]
 traceline = "traceline:main"
 
 [project.optional-dependencies]
-ui = [
-    "pyvis>=0.3.2",
-    "streamlit>=1.67.0",
-]
+ui = ["pyvis>=0.3.2", "streamlit>=1.67.0"]
 
 [build-system]
 requires = ["uv_build>=0.11.21,<0.12.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["import-linter>=2.17"]
+
+[tool.importlinter]
+root_packages = ["traceline", "interfaces"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: retrieval -> storage -> schemas"
+type = "layers"
+layers = ["traceline.retrieval", "traceline.storage", "traceline.schemas"]
+
+[[tool.importlinter.contracts]]
+name = "The core never imports the UI"
+type = "forbidden"
+source_modules = ["traceline"]
+forbidden_modules = ["interfaces", "streamlit", "pyvis"]
