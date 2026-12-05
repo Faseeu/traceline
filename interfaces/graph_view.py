@@ -5,6 +5,7 @@ from traceline.storage.graph_store import GraphStore
 DEFAULT_NODE = "#4a90d9"
 DEFAULT_EDGE = "#888888"
 HIGHLIGHT = "#e63946"
+DISABLED = "#cccccc"
 
 
 def render_graph_html(
@@ -12,6 +13,7 @@ def render_graph_html(
     *,
     highlight_nodes: frozenset[str] = frozenset(),
     highlight_edges: frozenset[str] = frozenset(),
+    disabled: frozenset[str] = frozenset(),
 ) -> str:
     net = Network(
         height="600px",
@@ -25,37 +27,31 @@ def render_graph_html(
     edges = graph.edges()
 
     for node in nodes:
-        color = HIGHLIGHT if node.id in highlight_nodes else DEFAULT_NODE
-        # if node.id in highlight_nodes:
-        #     net.add_node(
-        #         n_id=node.id,
-        #         label=node.label,
-        #         title=node.type,
-        #         color="#e63946",
-        #     )
-        #     continue
+        if node.id in disabled:
+            color = DISABLED
+        elif node.id in highlight_nodes:
+            color = HIGHLIGHT
+        else:
+            color = DEFAULT_NODE
+
         net.add_node(n_id=node.id, label=node.label, title=node.type, color=color)
 
     for edge in edges:
-        on_path = edge.id in highlight_edges
-        # if edge.id in highlight_edges:
-        #     net.add_edge(
-        #         source=edge.source,
-        #         to=edge.target,
-        #         label=edge.relation,
-        #         title=f"confidence: {edge.confidence}",
-        #         color="#e63946",
-        #         width=4,
-        #     )
-        # continue
+        dead = edge.source in disabled or edge.target in disabled
+        if dead:
+            color, width = DISABLED, 1
+        elif edge.id in highlight_edges:
+            color, width = HIGHLIGHT, 4
+        else:
+            color, width = DEFAULT_EDGE, 1
 
         net.add_edge(
             source=edge.source,
             to=edge.target,
             label=edge.relation,
             title=f"confidence: {edge.confidence}",
-            color=HIGHLIGHT if on_path else DEFAULT_EDGE,
-            width=4 if on_path else 1,
+            color=color,
+            width=width,
         )
 
     return net.generate_html()

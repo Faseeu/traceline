@@ -10,7 +10,8 @@ from traceline.storage.graph_store import GraphStore
 def default_cost(edge: Edge) -> float:  # 1 / confidence
     return 1 / edge.confidence
 
-
+# WHAT MAGIC IS THIS
+# I FORGOT AFTER A FEW DAYS😕
 def find_path(
     graph: GraphStore,
     source: str,

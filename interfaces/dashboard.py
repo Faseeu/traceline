@@ -1,3 +1,5 @@
+# THIS FILE IS MOSTLY STREAMLIT GLUE SO ITS NOT MUCH OF AN ISSUE
+
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -23,8 +25,10 @@ st.sidebar.header("Search")
 source = st.sidebar.selectbox("From", node_ids, index=0)
 target = st.sidebar.selectbox("To", node_ids, index=len(node_ids) - 1)
 directed = st.sidebar.checkbox("Follow edge direction only", value=False)
+disabled_list = st.sidebar.multiselect("Disable nodes", node_ids)
+disabled_nodes = frozenset(disabled_list)
 
-result = find_path(g, source, target, directed=directed)
+result = find_path(g, source, target, directed=directed, disabled=disabled_nodes)
 
 if result.found:
     st.success(" → ".join(result.path_nodes) + f"   (cost {result.total_cost:.2f})")
@@ -35,7 +39,21 @@ else:
 # st.write(len(g.edges()))
 html_string = render_graph_html(
     g,
-    # highlight_nodes=frozenset(result.path_nodes),
-    # highlight_edges=frozenset(result.path_edges),
+    highlight_nodes=frozenset(result.path_nodes),
+    highlight_edges=frozenset(result.path_edges),
+    disabled=disabled_nodes,
 )
 components.html(html_string, height=650)
+if result.found and result.path_edges:
+    st.subheader("Evidence along the path")
+
+    for e in result.path_edges:
+        edge = g.get_edge(e)
+        title = f"{edge.source}--{edge.relation}-->{edge.target} (confidence : {edge.confidence})"
+        with st.expander(title, expanded=True):
+            if edge.evidence:
+                for ev in edge.evidence:
+                    st.markdown(f"> {ev.quote}")
+                    st.caption(f"source: {ev.chunk_id}")
+            else:
+                st.caption("No evidence recorded for this edge.")
