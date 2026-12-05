@@ -1,6 +1,43 @@
-graphs.tldr
-graph.html
+# --- Python ---
 __pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Environments and secrets ---
 .venv/
+.env
+.env.*
+!.env.example
+
+# --- Tool caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Streamlit ---
+.streamlit/secrets.toml
+
+# --- Generated output ---
+graph.html
 graph2.html
-__pycache__
+*.log
+
+# --- Local services (Qdrant storage) ---
+qdrant_storage/
+
+# --- Data: ignore everything except the demo data ---
+data/*
+!data/demo/
