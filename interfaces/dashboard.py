@@ -1,10 +1,12 @@
 # THIS FILE IS MOSTLY STREAMLIT GLUE SO ITS NOT MUCH OF AN ISSUE
 
+from collections import defaultdict
+
 import streamlit as st
 import streamlit.components.v1 as components
 
 from interfaces.graph_view import render_graph_html
-from traceline.retrieval.graph_search import find_path
+from traceline.retrieval.graph_search import find_path, neighborhood
 from traceline.storage.graph_store import GraphStore
 from traceline.storage.loader import load_graph
 
@@ -27,7 +29,7 @@ target = st.sidebar.selectbox("To", node_ids, index=len(node_ids) - 1)
 directed = st.sidebar.checkbox("Follow edge direction only", value=False)
 disabled_list = st.sidebar.multiselect("Disable nodes", node_ids)
 disabled_nodes = frozenset(disabled_list)
-
+k = st.sidebar.slider("Neighbourhood size (hops)", 0, 5, 2)
 result = find_path(g, source, target, directed=directed, disabled=disabled_nodes)
 
 if result.found:
@@ -57,3 +59,16 @@ if result.found and result.path_edges:
                     st.caption(f"source: {ev.chunk_id}")
             else:
                 st.caption("No evidence recorded for this edge.")
+# ---- neighbourhood ----
+st.subheader(f"Nodes within {k} hops of {source}")
+hops_by_node = neighborhood(g, source, k, directed=directed, disabled=disabled_nodes)
+
+if hops_by_node:
+    nodes_at_hop = defaultdict(list)
+    for node_id, hops in hops_by_node.items():
+        nodes_at_hop[hops].append(node_id)
+
+    for hops in sorted(nodes_at_hop):
+        st.markdown(f"**{hops}:** " + ", ".join(nodes_at_hop[hops]))
+else:
+    st.info("Nothing to show (the start node is disabled or unknown).")
