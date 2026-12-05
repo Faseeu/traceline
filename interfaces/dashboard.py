@@ -47,8 +47,8 @@ components.html(html_string, height=650)
 if result.found and result.path_edges:
     st.subheader("Evidence along the path")
 
-    for e in result.path_edges:
-        edge = g.get_edge(e)
+    for edge_id in result.path_edges:
+        edge = g.get_edge(edge_id)
         title = f"{edge.source}--{edge.relation}-->{edge.target} (confidence : {edge.confidence})"
         with st.expander(title, expanded=True):
             if edge.evidence:
