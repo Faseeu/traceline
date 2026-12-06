@@ -13,7 +13,7 @@ from traceline.storage.loader import load_graph
 
 @st.cache_resource
 def get_graph() -> GraphStore:
-    return load_graph("data/demo/viktor.json")
+    return load_graph("data/demo/case_large.json")
 
 
 st.set_page_config(page_title="Traceline", layout="wide")
