@@ -12,6 +12,8 @@ SYSTEM = (
     "relation is a short verb phrase like OWNS or PAID. "
     "quote must be copied EXACTLY from the text and must support the fact. "
     "Only include facts the text states. If there are none, output []."
+    "subject and object must be named entities (people, companies, accounts, places), "
+    "never amounts, dates or numbers. "
 )
 
 

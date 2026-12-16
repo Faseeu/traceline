@@ -37,7 +37,7 @@ def check_answer(answer: str, facts: list[str]) -> list[str]:
     for cited in re.findall(r"\[(e\w+)\]", answer):
         if f"[{cited}]" not in evidence:
             problems.append(f"unknown edge id {cited}")
-    for quote in re.findall(r'"([^"]+)"', answer):
+    for quote in re.findall(r'["“”]([^"“”]+)["“”]', answer):
         if quote.lower() not in evidence.lower():
             problems.append(f"quote not in evidence: {quote!r}")
     return problems
