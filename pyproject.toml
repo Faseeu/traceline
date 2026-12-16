@@ -6,8 +6,10 @@ readme = "README.md"
 authors = [{ name = "Faseeu", email = "faseuu92@gmail.com" }]
 requires-python = ">=3.12"
 dependencies = [
+    "groq>=1.7.0",
     "networkx>=3.7",
     "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
     "rank-bm25>=0.2.2",
 ]
 
@@ -29,9 +31,14 @@ root_packages = ["traceline", "interfaces"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Layers: retrieval -> storage -> schemas"
+name = "Layers: pipeline -> agent/retrieval -> storage -> schemas"
 type = "layers"
-layers = ["traceline.retrieval", "traceline.storage", "traceline.schemas"]
+layers = [
+    "traceline.pipeline",
+    "traceline.agent | traceline.retrieval",
+    "traceline.storage",
+    "traceline.schemas",
+]
 
 [[tool.importlinter.contracts]]
 name = "The core never imports the UI"
