@@ -35,7 +35,7 @@ name = "Layers: pipeline -> agent/retrieval -> storage -> schemas"
 type = "layers"
 layers = [
     "traceline.pipeline",
-    "traceline.agent | traceline.retrieval",
+    "traceline.agent | traceline.ingestion | traceline.retrieval",
     "traceline.storage",
     "traceline.schemas",
 ]

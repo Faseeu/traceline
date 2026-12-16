@@ -1,18 +1,24 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+from traceline.agent.answer import check_answer
 from traceline.agent.llm import groq_complete
+from traceline.ingestion.extractor import ingest
 from traceline.pipeline import TracelineEngine
-from traceline.retrieval.router import route
-from traceline.storage.loader import load_graph
 
-print(route([("a", 5.0), ("b", 4.0), ("c", 1.0)]), route([]))   # path/[a,b], unknown
+# invented text, not real people
+TEXT = """Viktor Marlow owns Halden Trading. Halden Trading sent 40,000 euros to Account 7741 on 3 March.
 
-e = TracelineEngine(load_graph("data/demo/case_large.json"))
-r = e.query("How is Viktor connected to Account99?")
-print(r.plan, r.path.path_nodes, round(r.path.total_cost, 3))    # expect cost ~2.361
+Account 7741 belongs to Corvin Logistics. Corvin Logistics is run by Elena Ross."""
 
-for q in ["How is Viktor connected to Account99?", "Who owns ShellCorp?", "xyzzy"]:
-    out = e.ask(q, groq_complete)
-    print("\nQ:", q, "\nA:", out.answer, "\nverified:", out.verified)
-    print(*out.log, sep="\n")
+g = ingest(TEXT, groq_complete)
+print(len(g.nodes()), "nodes,", len(g.edges()), "edges")
+for e in g.edges():
+    print(e.id, e.source, e.relation, e.target, "|", e.evidence[0].quote)
+
+eng = TracelineEngine(g)
+out = eng.ask("How is Viktor Marlow connected to Corvin Logistics?", groq_complete)
+print(out.answer, out.verified, *out.log, sep="\n")
+
+# does the checker actually reject fakes? expect two problems
+print(check_answer('He said "nothing here" [e99]', ["[e1] A -X-> B"]))
