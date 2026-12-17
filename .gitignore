@@ -27,7 +27,9 @@ htmlcov/
 .DS_Store
 Thumbs.db
 
-# --- Streamlit ---
+# --- UI framework runtime config ---
+.chainlit/*
+!.chainlit/config.toml
 .streamlit/secrets.toml
 
 # --- Generated output ---
