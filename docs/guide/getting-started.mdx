@@ -48,8 +48,13 @@ restrict traversal to edge direction. Neither edits the stored graph.
 
 ## Optional: enable Groq
 
-Two features call the Groq API: free-form **Ask** and **pasted-text ingestion**. Set the
-key in the server environment before launching:
+Two features call the Groq API: free-form **Ask** and **pasted-text ingestion**. Put the
+key in a `.env` file at the repository root, or export it in the server environment:
+
+```sh
+cp .env.example .env                  # then set GROQ_API_KEY inside
+uv run python -m interfaces.dashboard
+```
 
 ```sh
 export GROQ_API_KEY="your-key"        # macOS / Linux
@@ -57,7 +62,8 @@ $env:GROQ_API_KEY = "your-key"        # PowerShell
 uv run python -m interfaces.dashboard
 ```
 
-`GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`.
+`.env` is read once at startup and never leaves your machine; a real environment variable
+wins over it. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`.
 
 :::warning[Data leaves your machine]
 Ask sends the question and selected graph-evidence lines to Groq. Pasted-text ingestion

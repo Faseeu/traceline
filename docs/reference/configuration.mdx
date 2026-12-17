@@ -4,7 +4,7 @@ description: Environment variables, commands, ports, dependencies, and where dat
 ---
 
 Traceline is configured through environment variables and installed with `uv`. There is no
-configuration file and no settings module.
+settings module; the only optional file is a `.env` at the repository root.
 
 ## Environment variables
 
@@ -19,10 +19,17 @@ configuration file and no settings module.
 before calling Groq and shows a notice instead of raising; calling `groq_complete()`
 directly without the key raises `KeyError`.
 
-:::tip[Export the key in the server environment]
-The dashboard reads `os.environ` directly. It does **not** load a `.env` file (only the
-standalone `check.py` script does). Export the variables in the shell or provide them
-through your process manager before launching.
+:::tip[Set the key]
+The dashboard reads `.env` from the repository root at startup (real environment variables
+take precedence), so the simplest option is:
+
+```sh
+cp .env.example .env      # then fill in GROQ_API_KEY
+uv run python -m interfaces.dashboard
+```
+
+Exporting the variable in the shell, or via your process manager, works the same way.
+Restart the dashboard after editing `.env` — the file is read once at import.
 :::
 
 ## Commands
