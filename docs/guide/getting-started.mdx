@@ -3,8 +3,6 @@ title: Getting started
 description: Install Traceline with uv, run the NiceGUI dashboard, and choose your first view.
 ---
 
-# Getting started
-
 Traceline runs as a local NiceGUI web app. The Python core has no UI dependency; the `ui`
 extra adds NiceGUI and PyVis.
 
@@ -29,7 +27,7 @@ uv run python -m interfaces.dashboard
 The server binds to `0.0.0.0:8000` by default. Open `http://localhost:8000`, or use your
 workspace's forwarded preview URL if you are running remotely.
 
-::: tip Missing UI packages?
+:::tip[Missing UI packages?]
 `ModuleNotFoundError: No module named 'nicegui'` means the `ui` extra was not installed.
 Re-run `uv sync --extra ui` from the repository root.
 :::
@@ -61,10 +59,10 @@ uv run python -m interfaces.dashboard
 
 `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`.
 
-::: warning Data leaves your machine
+:::warning[Data leaves your machine]
 Ask sends the question and selected graph-evidence lines to Groq. Pasted-text ingestion
 sends source chunks for extraction. Only submit material you are authorized to send to
-the configured provider. See [Evidence and limits](./evidence-and-limits).
+the configured provider. See [Evidence and limits](/guide/evidence-and-limits).
 :::
 
 ## Verify the installation
@@ -91,6 +89,6 @@ and anchoring behavior. `lint-imports` enforces that the core never imports the 
 
 ## Next
 
-- Walk through [the demo case](./demo-case) and try a what-if search.
-- Read [how it works](./how-it-works) for the pipeline from text to evidence.
-- Use the [engine reference](../reference/engine) when calling Traceline from Python.
+- Walk through [the demo case](/guide/demo-case) and try a what-if search.
+- Read [how it works](/guide/how-it-works) for the pipeline from text to evidence.
+- Use the [engine reference](/reference/engine) when calling Traceline from Python.

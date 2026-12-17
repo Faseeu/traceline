@@ -5,13 +5,21 @@
   "description": "Documentation site for Traceline",
   "type": "module",
   "scripts": {
-    "docs:dev": "vitepress dev docs --host 0.0.0.0",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs --host 0.0.0.0"
+    "dev": "blume dev",
+    "build": "blume build",
+    "preview": "blume preview",
+    "doctor": "blume doctor",
+    "validate": "blume validate"
   },
   "devDependencies": {
-    "mermaid": "^11.12.0",
-    "vitepress": "^1.6.4",
-    "vitepress-plugin-mermaid": "^2.0.17"
+    "blume": "^2.3.0",
+    "@fontsource/inter": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8"
+  },
+  "overrides": {
+    "vite": "^8.4.4"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }

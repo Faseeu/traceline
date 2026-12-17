@@ -3,8 +3,6 @@ title: How it works
 description: The path from source text to a graph, a route, and a checked answer.
 ---
 
-# How it works
-
 Traceline separates four concerns: **extraction** turns text into structured facts,
 **storage** holds a graph, **search** is deterministic, and **answer generation** is
 optional and checked. The model never chooses a route.
@@ -97,7 +95,7 @@ Path search is **uniform-cost search** with a min-heap. The default cost of an e
 Neighborhood search is breadth-first and counts hops, ignoring confidence. The source is
 included at hop zero. The dashboard exposes 0–5 hops.
 
-Read [Search and anchoring](../architecture/search) for the algorithm details and a worked
+Read [Search and anchoring](/architecture/search) for the algorithm details and a worked
 example.
 
 ## 5. Answer from evidence
@@ -119,14 +117,14 @@ If the answer is insufficient or fails a check, the engine increments the hop ra
 (which affects a neighborhood plan) and tries again, for up to **three rounds**. If no route or evidence is found, it
 returns “I can't tell from the graph.” rather than guessing.
 
-::: warning The checks are narrow
+:::warning[The checks are narrow]
 A passing answer is marked **Verified**, but the checks do not validate the source, every
-statement in the answer, or intent. See [Evidence and limits](./evidence-and-limits).
+statement in the answer, or intent. See [Evidence and limits](/guide/evidence-and-limits).
 :::
 
 ## Where to go deeper
 
-- [Graph model and storage](../architecture/graph-model) — schemas, `GraphStore`, ingestion.
-- [Search and anchoring](../architecture/search) — BM25, RapidFuzz, path search, worked example.
-- [Dashboard](../architecture/dashboard) — views, state lifecycle, and rendering.
-- [Configuration](../reference/configuration) — environment variables and commands.
+- [Graph model and storage](/architecture/graph-model) — schemas, `GraphStore`, ingestion.
+- [Search and anchoring](/architecture/search) — BM25, RapidFuzz, path search, worked example.
+- [Dashboard](/architecture/dashboard) — views, state lifecycle, and rendering.
+- [Configuration](/reference/configuration) — environment variables and commands.

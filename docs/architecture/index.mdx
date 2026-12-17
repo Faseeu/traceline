@@ -3,8 +3,6 @@ title: System overview
 description: How Traceline is layered, what calls what, and which boundaries are enforced.
 ---
 
-# System architecture
-
 Traceline separates extraction, search, answer generation, and presentation. A language
 model proposes structured facts; deterministic code handles paths; the UI presents graph
 results. The core has no dependency on the UI packages.
@@ -123,7 +121,7 @@ uv run lint-imports
 
 ## Read next
 
-- [Graph model and storage](./graph-model)
-- [Search and anchoring](./search)
-- [Dashboard](./dashboard)
-- [Engine reference](../reference/engine)
+- [Graph model and storage](/architecture/graph-model)
+- [Search and anchoring](/architecture/search)
+- [Dashboard](/architecture/dashboard)
+- [Engine reference](/reference/engine)

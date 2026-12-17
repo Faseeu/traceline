@@ -3,8 +3,6 @@ title: What is Traceline?
 description: An evidence-first graph investigation prototype — what it does, who it is for, and what it is not.
 ---
 
-# What is Traceline?
-
 Traceline is a small, evidence-first graph investigation prototype. It turns named
 entities and the relationships between them into an interactive network, helps an analyst
 follow connections, and keeps the supporting source quote close to each result.
@@ -13,7 +11,7 @@ It is designed around one idea: **a route is a lead, not a conclusion.** Every e
 carry the quote that produced it, path search is deterministic, and free-form answers are
 checked against the evidence they were given.
 
-::: warning Fictional data
+:::warning[Fictional data]
 The bundled **Crosscurrent** case is synthetic training data. Traceline is a demo and
 research project — not a production intelligence system, and not a tool that proves
 wrongdoing.
@@ -58,20 +56,14 @@ route. Guided traces and path searches work offline and without an API key.
 
 ## Where to read next
 
-<div class="tl-grid">
-  <a class="tl-card" href="./getting-started">
-    <span class="tl-kicker">First run</span>
-    <h3>Getting started</h3>
-    <p>Install the UI extra, launch the dashboard, and open your first trace.</p>
-  </a>
-  <a class="tl-card" href="./demo-case">
-    <span class="tl-kicker">Hands-on</span>
-    <h3>The demo case</h3>
-    <p>Walk the five guided routes and compare a what-if search.</p>
-  </a>
-  <a class="tl-card" href="../architecture/">
-    <span class="tl-kicker">Internals</span>
-    <h3>Architecture</h3>
-    <p>Data flow, module boundaries, and the search algorithms.</p>
-  </a>
-</div>
+<CardGroup cols={3}>
+  <Card title="Getting started" href="/guide/getting-started" icon="rocket">
+    Install the UI extra, launch the dashboard, and open your first trace.
+  </Card>
+  <Card title="The demo case" href="/guide/demo-case" icon="git-branch">
+    Walk the five guided routes and compare a what-if search.
+  </Card>
+  <Card title="Architecture" href="/architecture" icon="network">
+    Data flow, module boundaries, and the search algorithms.
+  </Card>
+</CardGroup>

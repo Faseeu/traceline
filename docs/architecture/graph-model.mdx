@@ -3,8 +3,6 @@ title: Graph model and storage
 description: The Pydantic records, the NetworkX-backed GraphStore, loading JSON, and edge confidence.
 ---
 
-# Graph model and storage
-
 A graph is an in-memory `networkx.MultiDiGraph` wrapped by `GraphStore`. Nodes and edges
 are validated Pydantic models; the store also keeps an edge-ID lookup so parallel edges
 between the same pair of nodes remain distinct.
@@ -36,7 +34,7 @@ class Evidence(BaseModel):          # frozen
 `SearchResult` is the outcome of a path search: whether a route was found, ordered node and
 edge IDs, total cost, expanded-node count, and a reason code.
 
-See [Data schemas](../reference/schemas) for every field, validation rule, and reason code.
+See [Data schemas](/reference/schemas) for every field, validation rule, and reason code.
 
 ## `GraphStore`
 
@@ -116,10 +114,10 @@ There are two paths:
 
 Extracted edges default to `confidence=0.8`. The quote gate prevents wholesale
 hallucinated citations; it does not prove the extracted relationship is correct. The full
-ingestion sequence is in [How it works](../guide/how-it-works).
+ingestion sequence is in [How it works](/guide/how-it-works).
 
 ## Related
 
-- [Search and anchoring](./search) — how the graph is queried.
-- [Data schemas](../reference/schemas) — exact model fields.
-- [Project layout](../reference/project-layout) — module responsibilities and checks.
+- [Search and anchoring](/architecture/search) — how the graph is queried.
+- [Data schemas](/reference/schemas) — exact model fields.
+- [Project layout](/reference/project-layout) — module responsibilities and checks.

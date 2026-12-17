@@ -32,10 +32,11 @@ graph.html
 graph2.html
 *.log
 
-# --- Documentation site (VitePress) ---
+# --- Documentation site (Blume) ---
 node_modules/
-docs/.vitepress/cache/
-docs/.vitepress/dist/
+.blume/
+.blume-verify/
+dist/
 
 # --- Local services (Qdrant storage) ---
 qdrant_storage/

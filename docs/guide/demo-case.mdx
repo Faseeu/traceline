@@ -3,8 +3,6 @@ title: The demo case
 description: Walk the five guided traces in the bundled Crosscurrent case and compare a what-if search.
 ---
 
-# The demo case
-
 The dashboard loads `data/demo/case_large.json` — a fictional **Crosscurrent** training
 case. It contains 60 graph objects and 82 relationships across seven free-text node types.
 
@@ -26,11 +24,8 @@ display metadata.
 Each trace is a preset over the bundled graph: it selects two endpoints, optionally
 disables a node, and runs a local path search. No API key is used.
 
-<RouteExplorer />
-
-The routes above mirror the `DEMO_MISSIONS` presets in `interfaces/dashboard.py`. The ↺
-marker means an undirected search walked that edge against its stored direction — a
-property of the record, not an error.
+The routes below mirror the `DEMO_MISSIONS` presets in `interfaces/dashboard.py`. Where a row lists an edge that runs against the stored direction, the undirected search
+walked it in reverse — a property of the record, not an error.
 
 ### What each trace demonstrates
 
@@ -58,7 +53,7 @@ Because default edge cost is `1 / confidence`, a route can change when a high-co
 link disappears even if a longer alternative exists. Equal-cost alternatives are not all
 returned — the search stops at one cheapest path.
 
-::: tip Compare, don't conclude
+:::tip[Compare, don't conclude]
 Two routes to the same account are two leads to review, not a ranking of suspicion. The
 quote behind each edge is the thing to check.
 :::
@@ -74,7 +69,7 @@ source chunk. Accepted edges retain that quote and chunk ID. This is a first-pas
 for review, not a verified case file.
 
 **Load JSON.** `load_graph()` validates a JSON document with the same `nodes` and `edges`
-shape as the demo. See [Data schemas](../reference/schemas) for fields and validation
+shape as the demo. See [Data schemas](/reference/schemas) for fields and validation
 rules.
 
 For a useful demo dataset: keep it synthetic or explicitly licensed, attach traceable

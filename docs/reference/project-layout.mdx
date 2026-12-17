@@ -3,8 +3,6 @@ title: Project layout and checks
 description: Where each responsibility lives, what the tests cover, and the documented gaps.
 ---
 
-# Project layout and checks
-
 ## Tree
 
 ```text
@@ -33,8 +31,11 @@ description: Where each responsibility lives, what the tests cover, and the docu
 ├── tests/
 │   ├── test_graph_search.py       Search behavior and NetworkX cross-checks
 │   └── test_anchoring.py          BM25 / fuzzy anchoring cases
-├── docs/                          This VitePress site
+├── docs/                          Blume content (MDX pages + meta.ts)
+├── public/                        Logo and hero illustration
 ├── check.py                       Manual smoke script (requires Groq)
+├── blume.config.ts                Documentation site config
+├── package.json                   Documentation toolchain
 └── pyproject.toml                 Dependencies and import contracts
 ```
 
@@ -85,12 +86,13 @@ dashboard can import core modules while the core stays UI-free.
 ## Documentation checks
 
 ```sh
-npm install
-npm run docs:build
+npm ci
+npm run validate
+npm run build
 ```
 
-The build fails on broken internal links, which makes it a useful consistency check after
-renaming pages.
+`blume validate` checks links across the content, and the build writes static output to
+`dist/`.
 
 ## Known gaps
 
@@ -111,6 +113,6 @@ guarantees:
 
 ## Related
 
-- [System overview](../architecture/)
-- [Configuration](./configuration)
-- [Evidence and limits](../guide/evidence-and-limits)
+- [System overview](/architecture)
+- [Configuration](/reference/configuration)
+- [Evidence and limits](/guide/evidence-and-limits)

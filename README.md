@@ -22,8 +22,8 @@ production intelligence system and not a tool that proves wrongdoing.
 - **NiceGUI** for the Python-authored web workspace and **PyVis** for the interactive
   graph. Dashboard UI and callbacks are written in Python; guided demo paths work locally
   without Groq.
-- **VitePress + TypeScript** for the documentation site in `docs/`, with local search,
-  dark mode, and Mermaid diagrams.
+- **Blume** (MIT, zero-config, Astro-based) for the documentation site in `docs/`, with
+  local search, dark mode, Mermaid diagrams, and built-in PDF/EPUB export.
 - **uv** for Python dependencies and commands.
 
 The core code lives under `src/traceline`; the Python dashboard and graph renderer live
@@ -139,7 +139,8 @@ uv run lint-imports
 
 ## Documentation
 
-The documentation is a VitePress site in [`docs/`](docs), organised into three sections:
+The documentation is a [Blume](https://useblume.dev) site in [`docs/`](docs), organised
+into three sections:
 
 - **Guide** — what Traceline is, getting started, the demo case, how it works, evidence and
   limits;
@@ -148,15 +149,16 @@ The documentation is a VitePress site in [`docs/`](docs), organised into three s
 - **Reference** — the `TracelineEngine` API, data schemas, configuration, and project
   layout.
 
-Run it locally (Node.js 20+):
+Run it locally (Node.js 22.23+):
 
 ```sh
 npm install
-npm run docs:dev
+npm run dev
 ```
 
-The dev server prints the local URL (by default `http://localhost:5173`). Build static
-output with `npm run docs:build`; the result lands in `docs/.vitepress/dist`.
+The dev server prints the local URL (by default `http://localhost:4321`). Build static
+output with `npm run build`; the result lands in `dist/`.
 
-If you need a PDF, open any page and use the browser's **Print → Save as PDF**; the site
-ships print styles that strip navigation and format tables and code for paper.
+Every page has an **Export** action for PDF and EPUB. The hidden
+[project guide](docs/project-guide.mdx) collects all pages into one document for a single
+PDF; open it and choose **Export → Export to PDF**.

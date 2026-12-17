@@ -3,8 +3,6 @@ title: Dashboard
 description: The NiceGUI workspace, its state lifecycle, handlers, and PyVis rendering.
 ---
 
-# Dashboard
-
 The browser workspace is authored in Python with NiceGUI. Page structure, controls, state,
 and callbacks live in `interfaces/dashboard.py`; PyVis supplies the graph rendering.
 
@@ -60,7 +58,7 @@ stays responsive.
 
 The dashboard does not import retrieval algorithms directly. It reads `engine.graph` for
 display data, statistics, rendering, and evidence — a known facade boundary documented in
-the [system overview](./index).
+the [system overview](/architecture).
 
 ## Graph rendering
 
@@ -86,6 +84,6 @@ Python-authored.
 
 ## Related
 
-- [Getting started](../guide/getting-started) — run the dashboard.
-- [The demo case](../guide/demo-case) — the five guided traces.
-- [Configuration](../reference/configuration) — host, port, and model settings.
+- [Getting started](/guide/getting-started) — run the dashboard.
+- [The demo case](/guide/demo-case) — the five guided traces.
+- [Configuration](/reference/configuration) — host, port, and model settings.

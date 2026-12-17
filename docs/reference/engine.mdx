@@ -3,8 +3,6 @@ title: TracelineEngine API
 description: Signatures, parameters, and return types for query, path simulation, and ask.
 ---
 
-# `TracelineEngine`
-
 `src/traceline/pipeline.py`
 
 The single facade the interface uses for query, path, and answer operations. Construct it
@@ -60,7 +58,7 @@ Returns a frozen `QueryResult`:
 | `path` | `SearchResult \| None` | Plan is `path` |
 | `neighbourhood` | `dict[str, int] \| None` | Plan is `neighborhood`; maps node ID → hop count |
 
-::: tip Spelling
+:::tip[Spelling]
 The field is `neighbourhood` (British spelling), matching the source.
 :::
 
@@ -96,7 +94,7 @@ route = engine.simulate_outage(
 print(route.path_nodes, route.path_edges)  # ['Viktor', 'BurnerPhone', 'Account99'] ['e3', 'e4']
 ```
 
-See [`SearchResult`](./schemas#searchresult) for reason codes.
+See [`SearchResult`](/reference/schemas#searchresult) for reason codes.
 
 ## `ask()`
 
@@ -154,6 +152,6 @@ brackets, copy quotes exactly, and answer `INSUFFICIENT` when the evidence is in
 
 ## Related
 
-- [Data schemas](./schemas) — `SearchResult`, `Route`, and graph models.
-- [Search and anchoring](../architecture/search) — algorithm details.
-- [Evidence and limits](../guide/evidence-and-limits) — what verification covers.
+- [Data schemas](/reference/schemas) — `SearchResult`, `Route`, and graph models.
+- [Search and anchoring](/architecture/search) — algorithm details.
+- [Evidence and limits](/guide/evidence-and-limits) — what verification covers.
