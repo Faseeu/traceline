@@ -39,3 +39,4 @@ qdrant_storage/
 data/*
 !data/demo/
 .files/
+.chainlit/
