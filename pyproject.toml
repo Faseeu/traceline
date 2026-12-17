@@ -17,7 +17,7 @@ dependencies = [
 traceline = "traceline:main"
 
 [project.optional-dependencies]
-ui = ["pyvis>=0.3.2", "streamlit>=1.67.0"]
+ui = ["chainlit>=2.11.0", "pyvis>=0.3.2"]
 
 [build-system]
 requires = ["uv_build>=0.11.21,<0.12.0"]
@@ -44,4 +44,4 @@ layers = [
 name = "The core never imports the UI"
 type = "forbidden"
 source_modules = ["traceline"]
-forbidden_modules = ["interfaces", "streamlit", "pyvis"]
+forbidden_modules = ["interfaces", "chainlit", "streamlit", "pyvis"]
