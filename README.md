@@ -120,7 +120,7 @@ From the repository root:
 
 ```sh
 uv sync --extra ui
-export GROQ_API_KEY="your-key"  # needed only for free-form Ask and pasted-text ingestion
+cp .env.example .env            # then set GROQ_API_KEY (needed only for Ask and pasted-text ingestion)
 uv run python -m interfaces.dashboard
 ```
 

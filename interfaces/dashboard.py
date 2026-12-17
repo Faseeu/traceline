@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 from nicegui import ui
 
 from interfaces.graph_view import render_graph_html
@@ -21,6 +22,8 @@ from traceline.storage.loader import load_graph
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+# `.env` at the repository root is optional; real environment variables win.
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 DEMO_GRAPH_PATH = PROJECT_ROOT / "data" / "demo" / "case_large.json"
 DEMO_GRAPH_LABEL = "Demo graph (data/demo/case_large.json)"
 
@@ -298,7 +301,7 @@ def dashboard_page() -> None:
             refresh_workspace()
             return
         if not os.environ.get("GROQ_API_KEY"):
-            state["notice"] = "Set GROQ_API_KEY in the server environment to build a graph from text."
+            state["notice"] = "Set GROQ_API_KEY in .env or the server environment to build a graph from text."
             refresh_workspace()
             return
 
@@ -330,7 +333,7 @@ def dashboard_page() -> None:
             refresh_workspace()
             return
         if not os.environ.get("GROQ_API_KEY"):
-            state["notice"] = "Set GROQ_API_KEY in the server environment to use Ask."
+            state["notice"] = "Set GROQ_API_KEY in .env or the server environment to use Ask."
             refresh_workspace()
             return
 
@@ -722,9 +725,14 @@ def dashboard_page() -> None:
                                     ui.label("Ask about a connection in the graph.").classes(
                                         "text-lg font-semibold text-slate-900"
                                     )
-                                ui.label("Requires GROQ_API_KEY.").classes(
-                                    "rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800"
-                                )
+                                if os.environ.get("GROQ_API_KEY"):
+                                    ui.label("Groq key detected").classes(
+                                        "rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800"
+                                    )
+                                else:
+                                    ui.label("Requires GROQ_API_KEY.").classes(
+                                        "rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800"
+                                    )
                             ui.textarea(
                                 "Question",
                                 value=state["question"],
