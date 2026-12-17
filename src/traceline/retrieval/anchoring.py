@@ -1,13 +1,13 @@
 import re
 
+from rapidfuzz import fuzz, process, utils
 from rank_bm25 import BM25Okapi
 
 from traceline.schemas import Node
 from traceline.storage.graph_store import GraphStore
 
 
-def tokenize(text) -> list[str]:
-
+def tokenize(text: str) -> list[str]:
     # Boundary detection
     pattern = r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+(?:\.\d+)?"
 
@@ -26,35 +26,54 @@ def node_text(node: Node) -> str:
 
 
 class NodeIndex:
-    """BM25 index over node text. Built once, queried many times."""
+    """Index node labels for BM25 ranking and RapidFuzz typo-tolerant matching."""
 
     def __init__(self, graph: GraphStore, *, k1: float = 1.5, b: float = 0.75):
         self._ids: list[str] = []
+        self._labels: list[str] = []
         corpus: list[list[str]] = []
         for node in graph.nodes():
             self._ids.append(node.id)
+            self._labels.append(node.label)
             corpus.append(tokenize(node_text(node)))
         # BM25Okapi crashes if every document is empty, so skip building it then.
         self._bm25 = BM25Okapi(corpus, k1=k1, b=b) if any(corpus) else None
         self._token_sets = [set(toks) for toks in corpus]
 
     def search(self, question: str, top_k: int = 5) -> list[tuple[str, float]]:
-        """Return up to top_k (node_id, score) pairs, best first.
-        A node is a hit only if it shares at least one token with the question."""
+        """Return the best BM25 and RapidFuzz node matches, highest score first."""
         if self._bm25 is None:
             return []
         tokens = tokenize(question)
         if not tokens:
             return []
+
         wanted = set(tokens)
         scores = self._bm25.get_scores(tokens)
-        hits = [
-            (node_id, max(float(s), 1e-6))   # floor keeps scores positive for the router
-            for node_id, s, toks in zip(self._ids, scores, self._token_sets)
-            if wanted & toks
-        ]
-        hits.sort(key=lambda pair: pair[1], reverse=True)
-        return hits[:top_k]
+        hits = {
+            node_id: max(float(score), 1e-6)
+            for node_id, score, node_tokens in zip(self._ids, scores, self._token_sets)
+            if wanted & node_tokens
+        }
+        baseline = max(1.0, max(hits.values(), default=1.0))
+        terms = dict.fromkeys(re.findall(r"[A-Za-z0-9][A-Za-z0-9_-]{3,}", question))
+        for term in terms:
+            matches = process.extract(
+                term,
+                self._labels,
+                scorer=fuzz.WRatio,
+                processor=utils.default_process,
+                limit=2,
+                score_cutoff=80,
+            )
+            if not matches or (len(matches) > 1 and matches[0][1] - matches[1][1] < 5):
+                continue
+            _, score, label_index = matches[0]
+            node_id = self._ids[label_index]
+            hits[node_id] = max(hits.get(node_id, 0.0), baseline * score / 100)
+
+        return sorted(hits.items(), key=lambda pair: pair[1], reverse=True)[:top_k]
+
 
 if __name__ == "__main__":
     for t in [

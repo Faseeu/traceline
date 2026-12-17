@@ -1,169 +1,156 @@
 # Phase 1: graph store and search
 
-## 1. What Phase 1 delivers
+Phase 1 established the in-memory graph model and deterministic graph-search primitives.
+This page explains those foundations and then documents the query-anchoring layer now
+built on top of them. The graph-search functions remain usable without a dashboard, an LLM,
+or a network connection.
 
-An in-memory knowledge graph (`GraphStore`) and two pure search functions on it:
-`find_path` (cheapest path between two nodes, using uniform-cost search) and
-`neighborhood` (all nodes within k hops, using BFS). There is no LLM, UI or vector
-database in this phase.
+## 1. Data model
 
-Run the check script (it builds a four-node example graph and prints results):
+The models live in `src/traceline/schemas.py`.
 
-    uv run python -m traceline.retrieval.graph_search
-
-## 2. Data model (`src/traceline/schemas.py`)
-
-**Evidence**: where a fact came from (frozen).
-- `chunk_id`: id of the source text chunk
-- `quote`: the supporting quote (default empty)
-
-**Node**
-- `id`: unique id
-- `label`: display name
-- `type`: free-text type (the domain lives in data, not in code)
-- `properties`: free dict for extra data
-- `chunk_ids`: source chunks the node came from
-
-**Edge**
-- `id`: unique id
-- `source`, `target`: node ids
-- `relation`: free-text relation name (e.g. `OWNS`)
-- `confidence`: in (0, 1], default 1.0
-- `evidence`: list of `Evidence`
-- `properties`: free dict
-
-**SearchResult**
-- `found`: whether a path exists
-- `path_nodes`: node ids from source to target
-- `path_edges`: edge ids, one fewer than `path_nodes`
-- `total_cost`: sum of edge costs along the path
-- `nodes_expanded`: how many nodes the search expanded
-- `reason`: one of `ok`, `no_route`, `source_disabled`, `target_disabled`, `unknown_node`
-
-## 3. GraphStore API (`src/traceline/storage/graph_store.py`)
-
-Storage is a `networkx.MultiDiGraph` (parallel edges allowed, keyed by edge id) plus a
-dict of edges by id.
-
-- `add_node(node)`: add or replace a node.
-- `has_node(node_id)`: whether the node exists.
-- `get_node(node_id)`: return the `Node`.
-- `add_edge(edge)`: add an edge; raises `ValueError` on a duplicate edge id or an unknown
-  source/target. It checks before changing anything.
-- `get_edge(edge_id)`: return the `Edge`.
-- `edges_from(node_id, *, directed)`: list of `(edge, neighbour_id)` pairs. With
-  `directed=False` it also includes incoming edges, and the neighbour is then the edge's
-  source.
-
-## 4. How `find_path` works
-
-`find_path` is uniform-cost search (UCS). It always expands the cheapest unexpanded node
-first, using a heap.
-
-- **Heap entry:** `(cost, counter, node)`. `cost` is the cheapest cost found so far to
-  reach `node`. `counter` is a number that goes up by 1 on every push. It breaks ties:
-  if two entries have the same cost, Python compares the counter and never reaches the
-  node. This also keeps results deterministic.
-- **`best`:** the cheapest known cost to each node. New nodes default to infinity, so the
-  first route found is always accepted. A route is stored (in `best`, `came_from` and the
-  heap) only if it is strictly cheaper (`<`). An equal-cost route is not an improvement.
-- **`came_from`:** for each node, the previous node and the edge id used to reach it. Edge
-  ids are stored so parallel edges can be told apart.
-- **Seed:** `best[source] = 0` before the loop. In an undirected search, edges lead back
-  to the source. Without the seed, the route back would look like an improvement and the
-  source would be expanded again.
-- **Goal test on pop, not on push.** The first route pushed to a node may not be the
-  cheapest. For example S→B costs 4, but S→A→B costs 3. The heap pops the lowest cost
-  first, so when a node is popped, no cheaper route to it can still appear.
-- **Stale entries.** When a cheaper route to a node is found, its old, more expensive
-  entry stays in the heap, because a heap cannot cheaply remove items. When it is
-  popped, `cost > best[node]` is true and it is skipped. The check is `>`, not `>=`,
-  because the live entry has cost equal to `best` and must be kept. Skipped entries are
-  not counted in `nodes_expanded`.
-- **Rebuilding the path.** At the goal, start at the target and follow `came_from` back
-  to the source, collecting nodes and edge ids. That order is target to source, so both
-  lists are reversed. For source == target nothing is walked: the path is `[source]`
-  with no edges.
-- **Why costs must not be negative.** UCS assumes that adding an edge never makes a route
-  cheaper. That is why a node's cost is final when it is popped. A negative edge breaks
-  this: a node could be popped as final and then reached more cheaply later. In an
-  undirected graph, one negative edge could also be walked back and forth to lower the
-  cost forever. This is why `confidence` must be greater than 0.
-
-## 5. How `neighborhood` works
-
-`neighborhood` is breadth-first search (BFS). It returns `{node_id: hops}` for every node
-within `k` hops of the source.
-
-- **Why BFS, not UCS:** the question is "how many hops", and every edge counts as 1,
-  whatever its confidence. BFS visits nodes in rings (1 hop, then 2 hops, and so on), so
-  the first time it reaches a node is already the fewest hops. Nothing is ever improved
-  later, so it needs no heap, no `best` and no stale entries. The `hops` dict does the
-  work of both the result and the "already seen" check.
-- **Queue:** a `deque` (`popleft()` is fast). A neighbour is recorded in `hops` (current
-  hops + 1) when it is added to the back of the queue, not when it is popped. That way a
-  node reached from two places is queued only once.
-- **The `k` limit:** a node at exactly `k` hops stays in the result but is not expanded,
-  because its neighbours would be at `k + 1`.
-- **Skips:** disabled nodes are never entered. An unknown source, a disabled source or
-  `k < 0` returns `{}`.
-
-## 6. Design decisions
-
-- **Cost is a function, not a stored field.** `default_cost(edge) = 1 / confidence`, so a
-  more confident edge is cheaper. `find_path` takes a `cost_fn`, so another cost rule can
-  be used without changing the data or the graph.
-- **`disabled` is a search argument.** Disabling a node (for example in an outage
-  simulation) changes one query, not the graph. Nothing needs to be undone afterwards,
-  and the same graph can serve different scenarios.
-- **`directed` is a search argument.** `False` follows edges in both directions, which is
-  usually what an investigation or a retrieval question needs. `True` follows them only
-  forward.
-- **Edge ids in paths.** Paths hold edge ids, not just node names, so two parallel edges
-  between the same nodes can be told apart. The full edge (with its evidence) is one
-  `get_edge` call away.
-- **Search is pure.** The functions only read the graph. No network calls, no state kept
-  between calls.
-- **`confidence` must be greater than 0.** This keeps `1 / confidence` finite and every
-  cost positive, which uniform-cost search requires.
-
-## 7. Verified results
-
-Example graph: Viktor, ShellCorp, BurnerPhone, Account99.
-- e1 Viktor→ShellCorp OWNS 0.9 (cost 1.11)
-- e2 ShellCorp→Account99 PAID 0.8 (cost 1.25)
-- e3 Viktor→BurnerPhone USES 0.7 (cost 1.43)
-- e4 BurnerPhone→Account99 CALLED 0.7 (cost 1.43)
-
-`find_path`:
-
-| Call | Result | Cost | Expanded |
-|---|---|---|---|
-| Viktor → Account99 | Viktor, ShellCorp, Account99 (e1, e2) | 2.361 | 4 |
-| same, ShellCorp disabled | Viktor, BurnerPhone, Account99 (e3, e4) | 2.857 | 3 |
-| same, ShellCorp and BurnerPhone disabled | `no_route` | 0 | 1 |
-| Viktor → Viktor | Viktor (no edges) | 0.0 | 1 |
-| Account99 → Viktor, undirected | Account99, ShellCorp, Viktor (e2, e1) | 2.361 | 4 |
-| Account99 → Viktor, `directed=True` | `no_route` | 0 | 1 |
-
-`neighborhood`:
-
-| Call | Result |
+| Model | Fields and purpose |
 |---|---|
-| Viktor, k=0 | Viktor 0 |
-| Viktor, k=1 | Viktor 0, ShellCorp 1, BurnerPhone 1 |
-| Viktor, k=2 | the above plus Account99 2 |
-| Viktor, k=2, ShellCorp disabled | Viktor 0, BurnerPhone 1, Account99 2 |
-| Account99, k=2, `directed=True` | Account99 0 |
-| Account99, k=1, undirected | Account99 0, ShellCorp 1, BurnerPhone 1 |
+| `Evidence` | Frozen record containing a source `chunk_id` and supporting `quote`. |
+| `Node` | `id`, display `label`, free-text `type`, optional `properties`, and `chunk_ids`. |
+| `Edge` | `id`, `source`, `target`, free-text `relation`, `confidence`, `evidence`, and `properties`. |
+| `SearchResult` | Whether a path was found, node and edge IDs in order, total cost, expanded-node count, and a reason code. |
 
-## 8. Known limits
+`Edge.confidence` must satisfy `0 < confidence <= 1`. The default path-cost function is
+`1 / confidence`, so higher-confidence edges have lower cost. This is a routing weight;
+it is not a statistically calibrated probability.
 
-- `find_path` returns one cheapest path. If two paths tie, the first one found wins.
-- `cost_fn` must never return a negative number. This is not checked.
-- `neighborhood` ignores confidence; every edge counts as one hop.
-- `neighborhood` returns `{}` for an unknown source, a disabled source and a negative `k`;
-  it cannot tell these cases apart (`find_path` can, through `reason`).
-- The graph lives in memory only: no saving or loading, and no removing nodes or edges.
-- No automated test suite yet, only the check script.
-- No ranking by importance (PageRank), no text search, no LLM. These come in later phases.
+## 2. `GraphStore`
+
+`src/traceline/storage/graph_store.py` wraps a NetworkX `MultiDiGraph`. The graph is
+in-memory and allows parallel edges between the same nodes; each edge is keyed by its
+edge ID.
+
+| Method | Behavior |
+|---|---|
+| `add_node(node)` | Add a node, replacing the stored node data if its ID already exists. |
+| `add_edge(edge)` | Add an edge; raises `ValueError` for a duplicate edge ID or an unknown endpoint. |
+| `nodes()` / `edges()` | Return the stored node and edge models. |
+| `has_node(id)`, `get_node(id)`, `get_edge(id)` | Check or retrieve graph records by ID. |
+| `edges_from(id, directed=...)` | Return `(edge, neighbour_id)` pairs. With `directed=False`, incoming edges are also traversable. |
+
+`src/traceline/storage/loader.py::load_graph()` reads JSON, validates each record with
+Pydantic, and adds nodes before edges. It does not persist later edits or query results.
+
+## 3. Cheapest path: `find_path`
+
+`src/traceline/retrieval/graph_search.py::find_path()` is uniform-cost search. A min-heap
+expands the lowest-cost frontier first. Each heap entry includes a monotonic counter so
+ties do not require Python to compare node IDs and remain deterministic for a fixed graph
+insertion order.
+
+- `best[node]` stores the lowest cost found so far; a route is recorded only when it is
+  strictly cheaper than the current best.
+- `came_from[node]` stores the previous node and the exact edge ID, so parallel edges are
+  distinguishable when the path is reconstructed.
+- The goal is accepted when popped from the heap, not when first discovered.
+- Older, more expensive heap entries are skipped when popped; they do not increment
+  `nodes_expanded`.
+- Search stops with one cheapest path. Equal-cost alternatives are not all returned.
+- `source == target` returns a one-node path with no edges and zero cost.
+
+Arguments:
+
+- `directed=False` allows movement along outgoing and incoming relationships. Set it to
+  `True` to follow only edge direction.
+- `disabled` is a set of node IDs excluded from this search; it does not mutate the graph.
+- `cost_fn` can supply another edge-cost function. It must return non-negative costs; this
+  requirement is not checked by the implementation.
+
+An unknown endpoint returns `reason="unknown_node"`. Disabled endpoints return
+`source_disabled` or `target_disabled`; a disconnected search returns `no_route`.
+
+## 4. Hop neighborhood: `neighborhood`
+
+`neighborhood(graph, source, k, ...)` uses breadth-first search and returns
+`{node_id: hop_count}`. Every edge counts as one hop, regardless of confidence. The source
+is included at hop zero. A node at exactly `k` hops is included but not expanded. The
+function returns an empty dictionary for a negative `k`, unknown source, or disabled
+source; these cases are not distinguished in its return value.
+
+As with path search, `directed` controls whether incoming edges can be traversed and
+`disabled` excludes nodes without changing the graph.
+
+## 5. Current query anchoring and routing
+
+The query layer is in `src/traceline/retrieval/anchoring.py` and `router.py`. A
+`TracelineEngine` builds one `NodeIndex` per graph and reuses it for queries.
+
+1. `NodeIndex` tokenizes graph labels and indexes the tokens with BM25. Matching requires
+   at least one overlapping token for a BM25 hit.
+2. It also compares query terms of at least four characters against node labels with
+   RapidFuzz WRatio. The current score cutoff is 80. If the best two label matches are
+   less than five points apart, that fuzzy candidate is skipped as ambiguous.
+3. Fuzzy scores are scaled against the BM25 score baseline and merged into the same
+   ranked hit list. The index returns the top `k` node IDs and scores.
+4. `route()` defines a strong hit as a score at least half of the best score. Two or more
+   strong hits select a `path` plan; one selects `neighborhood`; no hits select `unknown`.
+
+This is internal anchoring only. The question text is not rewritten and the UI does not
+show a RapidFuzz suggestion list or typeahead. Matching is label-based—not vector search,
+semantic retrieval, or general alias resolution.
+
+## 6. Query facade
+
+`src/traceline/pipeline.py::TracelineEngine` combines the index, router, and graph-search
+functions:
+
+- `query(question, ...)` returns a `QueryResult` containing the question, route plan, and
+  either a path result or a neighborhood map.
+- `simulate_outage(source, target, disabled, ...)` runs path search with selected nodes
+  disabled.
+- `ask(question, llm, ...)` obtains graph evidence and requests an answer through the
+  supplied LLM callback. It does not make the deterministic path-search functions depend
+  on Groq.
+
+The dashboard calls this facade for query and path operations. Graph serialization and
+some display/evidence lookups currently use the engine's temporary `graph` property; see
+[Phase 2](phase-2-dashboard.md) and the [architecture guide](architecture.md).
+
+## 7. Worked path example
+
+The small graph in `find_path()`'s module example contains these relationships:
+
+| Edge | Relationship | Confidence | Default cost |
+|---|---|---:|---:|
+| `e1` | Viktor → ShellCorp (`OWNS`) | 0.9 | 1.111… |
+| `e2` | ShellCorp → Account99 (`PAID`) | 0.8 | 1.25 |
+| `e3` | Viktor → BurnerPhone (`USES`) | 0.7 | 1.429… |
+| `e4` | BurnerPhone → Account99 (`CALLED`) | 0.7 | 1.429… |
+
+| Call | Result | Cost |
+|---|---|---:|
+| Viktor → Account99 | Viktor, ShellCorp, Account99 (`e1`, `e2`) | 2.361 |
+| Same, ShellCorp disabled | Viktor, BurnerPhone, Account99 (`e3`, `e4`) | 2.857 |
+| Same, ShellCorp and BurnerPhone disabled | `no_route` | — |
+| Viktor → Viktor | Viktor, no edges | 0.0 |
+| Account99 → Viktor, undirected | Account99, ShellCorp, Viktor (`e2`, `e1`) | 2.361 |
+| Account99 → Viktor, directed | `no_route` | — |
+
+## 8. Tests
+
+`tests/test_graph_search.py` covers weighted routes, disabled nodes, direction, source equal
+to target, unknown endpoints, parallel edges, custom costs, and randomized comparisons
+against NetworkX. `tests/test_anchoring.py` covers a misspelled entity, a two-anchor route
+with typos, unrelated text, and ambiguous fuzzy matches.
+
+Run the suite from the repository root (Python 3.12+):
+
+```sh
+uv run --with pytest python -m pytest -q
+```
+
+## 9. Scope and limits
+
+- Graph search uses positive edge weights and returns one cheapest path, not all paths.
+- Neighborhood search counts hops and ignores confidence.
+- The graph is in memory; there is no graph database, delete API, or durable case store.
+- Node anchoring uses BM25 plus typo-tolerant label matching. There is no PageRank,
+  embedding/vector search, or semantic reasoning in the index.
+- `find_path()` and `neighborhood()` are deterministic local algorithms. LLM calls belong
+  to the higher-level `TracelineEngine.ask()` and ingestion flow, not these functions.
