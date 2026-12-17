@@ -319,9 +319,9 @@ def dashboard_page() -> None:
             )
             state["source_mode"] = "paste"
             replace_graph(new_engine, "Pasted text", notice)
-        except Exception:
+        except Exception as exc:
             logger.exception("Unable to ingest pasted text")
-            state["notice"] = "Couldn't build the graph. Check GROQ_API_KEY and the server logs."
+            state["notice"] = f"Graph build failed: {type(exc).__name__}: {str(exc)[:300]}"
         finally:
             state["busy"] = False
             refresh_workspace()
@@ -353,9 +353,23 @@ def dashboard_page() -> None:
                 state["engine"], result, frozenset(state["disabled"])
             )
             state["notice"] = ""
-        except Exception:
+        except Exception as exc:
             logger.exception("Unable to answer a Traceline question")
-            state["notice"] = "Couldn't answer the question. Check GROQ_API_KEY and the server logs."
+            state["notice"] = f"Ask failed: {type(exc).__name__}: {str(exc)[:300]}"
+        finally:
+            state["busy"] = False
+            refresh_workspace()
+
+    async def test_groq_key() -> None:
+        state["busy"] = True
+        state["notice"] = "Testing the Groq key…"
+        refresh_workspace()
+        try:
+            reply = await asyncio.to_thread(groq_complete, "Reply with exactly: OK", "ping")
+            state["notice"] = f"Groq key works — model replied {reply.strip()[:60]!r}."
+        except Exception as exc:
+            logger.exception("Groq key test failed")
+            state["notice"] = f"Groq key failed: {type(exc).__name__}: {str(exc)[:300]}"
         finally:
             state["busy"] = False
             refresh_workspace()
@@ -729,6 +743,9 @@ def dashboard_page() -> None:
                                     ui.label("Groq key detected").classes(
                                         "rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800"
                                     )
+                                    ui.button("Test key", icon="bolt", on_click=test_groq_key).props(
+                                        "flat dense no-caps size=sm"
+                                    ).classes("text-xs text-cyan-800")
                                 else:
                                     ui.label("Requires GROQ_API_KEY.").classes(
                                         "rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800"
