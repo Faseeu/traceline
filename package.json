@@ -1,0 +1,25 @@
+{
+  "name": "traceline-docs",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Documentation site for Traceline",
+  "type": "module",
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume build",
+    "preview": "blume preview",
+    "doctor": "blume doctor",
+    "validate": "blume validate"
+  },
+  "devDependencies": {
+    "blume": "^2.3.0",
+    "@fontsource/inter": "^5.2.8",
+    "@fontsource/jetbrains-mono": "^5.2.8"
+  },
+  "overrides": {
+    "vite": "^8.4.4"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

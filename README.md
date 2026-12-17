@@ -22,6 +22,8 @@ production intelligence system and not a tool that proves wrongdoing.
 - **NiceGUI** for the Python-authored web workspace and **PyVis** for the interactive
   graph. Dashboard UI and callbacks are written in Python; guided demo paths work locally
   without Groq.
+- **Blume** (MIT, zero-config, Astro-based) for the documentation site in `docs/`, with
+  local search, dark mode, Mermaid diagrams, and built-in PDF/EPUB export.
 - **uv** for Python dependencies and commands.
 
 The core code lives under `src/traceline`; the Python dashboard and graph renderer live
@@ -137,7 +139,28 @@ uv run lint-imports
 
 ## Documentation
 
-- [PDF project guide](docs/traceline-guide.pdf)
-- [Architecture and data flow](docs/architecture.md)
-- [Phase 1: graph store and search](docs/phase-1-graph-search.md)
-- [Phase 2: Python dashboard](docs/phase-2-dashboard.md)
+The documentation is a [Blume](https://useblume.dev) site in [`docs/`](docs), organised
+into three sections:
+
+- **Guide** — what Traceline is, getting started, the demo case, how it works, evidence and
+  limits;
+- **Architecture** — system overview, graph model and storage, search and anchoring, the
+  dashboard; and
+- **Reference** — the `TracelineEngine` API, data schemas, configuration, and project
+  layout.
+
+Run it locally (Node.js 22.23+):
+
+```sh
+npm install
+npm run dev
+```
+
+The dev server prints the local URL (by default `http://localhost:4321`). Build static
+output with `npm run build`; the result lands in `dist/`.
+
+Every page has an **Export** action for PDF and EPUB. The hidden
+[project guide](docs/project-guide.mdx) collects all pages into one document for a single
+PDF; open it and choose **Export → Export to PDF**. A prebuilt copy of the whole manual —
+same layout, fonts, and components as the site, with a bookmark outline — is at
+[`public/traceline-guide.pdf`](public/traceline-guide.pdf).

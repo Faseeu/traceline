@@ -1,0 +1,59 @@
+---
+title: Traceline
+description: An evidence-first graph investigation prototype. Follow the route, review the evidence.
+mode: custom
+pagination: false
+---
+
+# Traceline
+
+**Follow the route. Review the evidence.**
+
+Traceline turns named entities and their relationships into an interactive network, helps
+you follow connections, and keeps the supporting source quote close to each result. It is
+a small research prototype built around one idea: a route is a lead to inspect, not proof.
+
+The bundled Crosscurrent case has 60 nodes, 82 relationships, 7 node types, and 5 guided
+traces. It is synthetic training data.
+
+<CardGroup cols={2}>
+  <Card title="Getting started" href="/guide/getting-started" icon="rocket">
+    Install the dashboard with uv and open your first trace.
+  </Card>
+  <Card title="The demo case" href="/guide/demo-case" icon="git-branch">
+    Walk the five guided routes and compare a what-if search.
+  </Card>
+  <Card title="Architecture" href="/architecture" icon="network">
+    Data flow, graph storage, search algorithms, and the dashboard.
+  </Card>
+  <Card title="Reference" href="/reference/engine" icon="code">
+    Engine API, schemas, configuration, and project layout.
+  </Card>
+</CardGroup>
+
+## Run it locally
+
+```sh
+git clone https://github.com/Faseeu/traceline.git
+cd traceline
+uv sync --extra ui
+uv run python -m interfaces.dashboard
+```
+
+Open `http://localhost:8000`. Guided traces and path search need no API key; only **Ask**
+and pasted-text ingestion call Groq.
+
+## What “verified” means
+
+:::warning[Read this before quoting a result]
+The green **Verified** badge means the answer passed two basic checks: every cited edge ID
+exists in the evidence lines, and every quoted string appears in them. It is not source
+authentication, a fact-check of each sentence, or proof that wrongdoing occurred.
+:::
+
+## Take the guide with you
+
+Every page has an **Export** action for PDF and EPUB. The
+[project guide](/project-guide) collects all pages into one document for a single PDF.
+
+Or start at [what Traceline is](/guide/what-is-traceline).

@@ -32,6 +32,12 @@ graph.html
 graph2.html
 *.log
 
+# --- Documentation site (Blume) ---
+node_modules/
+.blume/
+.blume-verify/
+dist/
+
 # --- Local services (Qdrant storage) ---
 qdrant_storage/
 
