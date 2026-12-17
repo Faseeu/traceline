@@ -156,9 +156,9 @@ const active = computed(
       </div>
 
       <ol class="trace-chain">
-        <li v-for="(hop, index) in active.hops" :key="hop.node" class="trace-hop">
-          <span class="trace-node">{{ hop.node }}</span>
+        <li v-for="hop in active.hops" :key="hop.node" class="trace-hop">
           <span v-if="hop.edge" class="trace-arrow">
+            <span class="trace-arrow-glyph" aria-hidden="true">↓</span>
             <span class="trace-relation">
               <span v-if="hop.reversed" class="trace-reverse" title="Traversed against the edge direction in undirected mode">↺</span>
               {{ hop.relation }}
@@ -166,7 +166,7 @@ const active = computed(
             <span class="trace-line" aria-hidden="true"></span>
             <code class="trace-edge">{{ hop.edge }}</code>
           </span>
-          <span v-if="index < active.hops.length - 1" class="trace-arrow-down" aria-hidden="true">↓</span>
+          <span class="trace-node">{{ hop.node }}</span>
         </li>
       </ol>
 
@@ -287,6 +287,12 @@ const active = computed(
   gap: 0;
 }
 
+.trace-arrow-glyph {
+  display: none;
+  color: var(--vp-c-text-3);
+  font-size: 0.72rem;
+}
+
 .trace-node {
   display: inline-block;
   padding: 6px 12px;
@@ -314,6 +320,20 @@ const active = computed(
   padding-left: 14px;
 }
 
+@media (max-width: 639px) {
+  .trace-arrow-glyph {
+    display: inline;
+  }
+
+  .trace-arrow {
+    gap: 8px;
+  }
+
+  .trace-hop + .trace-hop .trace-arrow {
+    margin-top: 2px;
+  }
+}
+
 .trace-relation {
   font-family: var(--vp-font-family-mono);
   font-size: 0.68rem;
@@ -339,12 +359,6 @@ const active = computed(
   font-size: 0.7rem;
 }
 
-.trace-arrow-down {
-  margin-left: 26px;
-  color: var(--vp-c-text-3);
-  font-size: 0.75rem;
-}
-
 .trace-footnote {
   margin: 18px 0 0;
   padding-top: 14px;
@@ -367,13 +381,9 @@ const active = computed(
   }
 
   .trace-arrow {
-    margin: 0 4px;
+    margin: 0 6px;
     padding-left: 0;
     min-height: 0;
-  }
-
-  .trace-arrow-down {
-    display: none;
   }
 }
 </style>

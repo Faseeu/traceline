@@ -115,8 +115,8 @@ question. The engine then checks the draft:
 - every cited `[e…]` ID must appear in the supplied lines;
 - every quoted string must appear in those lines (case-insensitive).
 
-If the answer is insufficient or fails a check, the engine widens the neighborhood by one
-hop and tries again, for up to **three rounds**. If no route or evidence is found, it
+If the answer is insufficient or fails a check, the engine increments the hop radius
+(which affects a neighborhood plan) and tries again, for up to **three rounds**. If no route or evidence is found, it
 returns “I can't tell from the graph.” rather than guessing.
 
 ::: warning The checks are narrow

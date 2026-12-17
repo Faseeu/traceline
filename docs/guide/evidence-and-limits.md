@@ -18,8 +18,8 @@ that were sent to the model. It reports two kinds of problem:
 | Cited edge IDs | Every `[e…]` citation in the answer must appear in the supplied evidence lines. |
 | Quoted strings | Every double-quoted string must appear in the evidence, compared case-insensitively. |
 
-The engine also treats the literal token `INSUFFICIENT` as a failed attempt. On failure it
-widens the neighborhood by one hop and retries, up to three rounds. A passing answer gets
+The engine also treats the uppercase substring `INSUFFICIENT` as a failed attempt. On
+failure it increments the hop radius and retries, up to three rounds. A passing answer gets
 the green **Verified** badge; a failing one remains unverified, with the problems recorded
 in the reasoning log.
 

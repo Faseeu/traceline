@@ -14,6 +14,8 @@
     </filter>
   </defs>
 
+  <rect x="2" y="2" width="476" height="396" rx="26" fill="#0a1116" stroke="#1b2a33" stroke-width="2"/>
+
   <ellipse cx="250" cy="210" rx="215" ry="170" fill="url(#glow)" opacity="0.55"/>
 
   <g stroke="#2a3b45" stroke-width="1.3" opacity="0.85">
@@ -66,7 +68,7 @@
     <text x="40" y="344" font-size="10.5">VIKTOR</text>
     <text x="128" y="118" font-size="10.5">SHELLCORP</text>
     <text x="252" y="292" font-size="10.5">ACCOUNT99</text>
-    <text x="352" y="176" font-size="10.5" fill="#5eead4">e2 · PAID</text>
-    <text x="430" y="72" font-size="10.5" fill="#fbbf24">EVIDENCE</text>
+    <text x="224" y="211" font-size="10.5" fill="#5eead4" transform="rotate(44 224 211)">e2 · PAID</text>
+    <text x="438" y="66" font-size="10.5" fill="#fbbf24" text-anchor="end">EVIDENCE</text>
   </g>
 </svg>
