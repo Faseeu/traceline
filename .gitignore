@@ -43,3 +43,4 @@ qdrant_storage/
 # --- Data: ignore everything except the demo data ---
 data/*
 !data/demo/
+.files/
