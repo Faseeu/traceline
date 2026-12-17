@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" role="img" aria-label="A traced path through a small relationship graph">
+  <defs>
+    <linearGradient id="path" x1="64" y1="316" x2="420" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="0.72" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="250" cy="210" rx="215" ry="170" fill="url(#glow)" opacity="0.55"/>
+
+  <g stroke="#2a3b45" stroke-width="1.3" opacity="0.85">
+    <path d="M64 316 L168 138"/>
+    <path d="M150 74 L252 118"/>
+    <path d="M168 138 L252 118"/>
+    <path d="M252 118 L356 196"/>
+    <path d="M356 196 L420 88"/>
+    <path d="M356 196 L398 300"/>
+    <path d="M96 220 L190 258"/>
+    <path d="M190 258 L300 264"/>
+    <path d="M300 264 L398 300"/>
+    <path d="M300 264 L356 196"/>
+    <path d="M96 220 L64 316"/>
+    <path d="M220 352 L300 264"/>
+    <path d="M220 352 L96 220"/>
+    <path d="M168 138 L150 74"/>
+    <path d="M190 258 L252 118"/>
+    <path d="M420 88 L446 156"/>
+    <path d="M446 156 L398 300"/>
+  </g>
+
+  <g fill="#22313a" stroke="#31454f" stroke-width="1.2">
+    <circle cx="96" cy="220" r="6"/>
+    <circle cx="220" cy="352" r="5"/>
+    <circle cx="398" cy="300" r="6"/>
+    <circle cx="446" cy="156" r="4.5"/>
+    <circle cx="150" cy="74" r="5"/>
+    <circle cx="252" cy="118" r="6"/>
+    <circle cx="356" cy="196" r="5.5"/>
+    <circle cx="190" cy="258" r="4.5"/>
+    <circle cx="300" cy="264" r="5"/>
+  </g>
+
+  <g fill="none" stroke="url(#path)" stroke-linecap="round">
+    <path d="M64 316 L168 138 L300 264 L356 196 L420 88" stroke-width="8" opacity="0.16" filter="url(#soft)"/>
+    <path d="M64 316 L168 138 L300 264 L356 196 L420 88" stroke-width="2.6"/>
+  </g>
+
+  <g fill="#0b1014" stroke="url(#path)" stroke-width="2.6">
+    <circle cx="64" cy="316" r="8"/>
+    <circle cx="168" cy="138" r="7"/>
+    <circle cx="300" cy="264" r="7"/>
+    <circle cx="356" cy="196" r="7"/>
+  </g>
+  <circle cx="420" cy="88" r="11" fill="none" stroke="#fbbf24" stroke-width="2.6"/>
+  <circle cx="420" cy="88" r="4.5" fill="#fbbf24"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8ea3ad">
+    <text x="40" y="344" font-size="10.5">VIKTOR</text>
+    <text x="128" y="118" font-size="10.5">SHELLCORP</text>
+    <text x="252" y="292" font-size="10.5">ACCOUNT99</text>
+    <text x="352" y="176" font-size="10.5" fill="#5eead4">e2 · PAID</text>
+    <text x="430" y="72" font-size="10.5" fill="#fbbf24">EVIDENCE</text>
+  </g>
+</svg>

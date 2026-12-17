@@ -32,6 +32,11 @@ graph.html
 graph2.html
 *.log
 
+# --- Documentation site (VitePress) ---
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+
 # --- Local services (Qdrant storage) ---
 qdrant_storage/
 
