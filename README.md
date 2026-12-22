@@ -161,6 +161,8 @@ output with `npm run build`; the result lands in `dist/`.
 
 Every page has an **Export** action for PDF and EPUB. The hidden
 [project guide](docs/project-guide.mdx) collects all pages into one document for a single
-PDF; open it and choose **Export → Export to PDF**. A prebuilt copy of the whole manual —
-same layout, fonts, and components as the site, with a bookmark outline — is at
-[`public/traceline-guide.pdf`](public/traceline-guide.pdf).
+PDF; open it and choose **Export → Export to PDF**.
+
+Alongside the site, the repository ships [`public/traceline-handbook.pdf`](public/traceline-handbook.pdf):
+a 23-page desk reference written from the source, with a cover, contents, running heads,
+and nine original vector figures — not a printout of the website.
