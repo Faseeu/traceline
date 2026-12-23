@@ -1,5 +1,3 @@
-"""Python-only NiceGUI dashboard for Traceline."""
-
 from __future__ import annotations
 
 import asyncio
@@ -78,7 +76,6 @@ TABS = [
 
 
 def _demo_engine() -> TracelineEngine:
-    """Load the bundled demo graph and create its query facade."""
     return TracelineEngine(load_graph(DEMO_GRAPH_PATH))
 
 
@@ -99,7 +96,6 @@ def _render_query_graph(
     result: AskResult,
     disabled: frozenset[str],
 ) -> str:
-    """Render an Ask result with its path or neighborhood highlighted."""
     last = result.last
     if last.path is not None:
         return render_graph_html(
@@ -180,7 +176,6 @@ def _neighborhood_nodes(
 
 @ui.page("/")
 def dashboard_page() -> None:
-    """Build one NiceGUI workspace per browser session."""
     ui.page_title("Traceline · Evidence workspace")
     ui.colors(
         primary="#0f172a",
@@ -1032,7 +1027,6 @@ def dashboard_page() -> None:
 
 
 def main() -> None:
-    """Run the NiceGUI dashboard on all interfaces for local or proxied access."""
     ui.run(
         host=os.environ.get("HOST", "0.0.0.0"),
         port=int(os.environ.get("PORT", "8000")),

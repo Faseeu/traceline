@@ -7,8 +7,10 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-from content import BLOCKS
-from content2 import EXTRA
+from content import BLOCKS as S1
+from content2 import EXTRA as S4
+from content_code import BLOCKS as S2
+from content_decisions import BLOCKS as S3
 
 INK = RGBColor(0x1A, 0x1A, 0x1A)
 MUTED = RGBColor(0x5B, 0x66, 0x70)
@@ -310,7 +312,7 @@ def add_table(doc, head, rows, widths_cm):
             par.paragraph_format.space_after = Pt(0)
             par.paragraph_format.line_spacing = 1.15
             par.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            mono = head[i].strip().lower() == "edges"
+            mono = head[i].strip().lower() in {"edges", "call"}
             body_size = 8.5 if len(head) >= 5 else 8.8
             r = par.add_run(text)
             set_font(r, MONO_FONT if mono else BODY_FONT, 7.4 if mono else body_size, False, False, INK)
@@ -442,12 +444,12 @@ def main(out):
     setup_page(doc)
     title_page(doc)
     doc.add_page_break()
-    render(doc, BLOCKS + EXTRA)
+    render(doc, S1 + S2 + S3 + S4)
 
     core = doc.core_properties
     core.title = "Traceline: a graph-based question answering system with verifiable answers"
     core.subject = "CMPC-5207 Artificial Intelligence course project"
-    core.author = "[your name]"
+    core.author = "Faseeh ur Rehman"
     core.keywords = "graph search, RAG, verification, uniform-cost search, BM25"
     core.comments = "Course report. Demo data is synthetic."
     core.created = datetime.datetime(2026, 12, 17)

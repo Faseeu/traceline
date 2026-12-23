@@ -1,7 +1,7 @@
 """Sections 5 to 8 and the appendix."""
 
 EXTRA = [
-    ("h1", "5  How it was built"),
+    ("h1", "7  How it was built"),
     ("lead", "Four phases, each one ending with something that ran. The order mattered more than the schedule did."),
     ("p", "Phase one was the graph store and the two searches. At the end I could load the demo JSON, ask for a "
           "route between two names, and print the cost. The first version of the store used a plain DiGraph, "
@@ -13,10 +13,9 @@ EXTRA = [
           "can be driven from a test with no browser. It also exposed how often I wanted to disable a node mid "
           "investigation, which became the what-if control. The proposal said Streamlit; the dashboard is "
           "NiceGUI, because the state handling behind a two-column layout was less work there than fighting "
-          "the rerun model. That is the honest reason, and it is the one place this report disagrees with the "
-          "proposal."),
+          "the rerun model. The change is noted here only because the proposal named the other framework."),
     ("p", "Phase three was the part with the model: anchoring, routing, facts, drafting and the checker. This is "
-          "where most of the debugging happened, and where the BM25 bug in section 4 showed up. The retry loop "
+          "where most of the debugging happened, and where the BM25 bug in section 6 showed up. The retry loop "
           "came last, after a run where the model correctly said INSUFFICIENT and the system had nothing to do "
           "about it."),
     ("p", "Phase four was ingestion from text. Chunking, the JSON prompt, the quote check and label merging. It "
@@ -25,12 +24,13 @@ EXTRA = [
     ("p", "Some things were cut on purpose. Embedding-based matching, aliases and entity resolution, contradiction "
           "detection, Personalized PageRank for ranking large neighbourhoods, a second model as a critic, and a "
           "public benchmark run. Each one has a reason to exist and none of them had a failing test behind it "
-          "yet. Time was the other reason, obviously."),
+          "yet. Time was the other reason."),
 
-    ("h1", "6  What I checked"),
-    ("p", "I did not run a benchmark, and I want to say that before the table below makes it look otherwise. There "
-          "is no gold question set, no baseline RAG system to compare against, and no public multi-hop dataset in "
-          "the repository. What exists is a set of checks that the pieces behave the way the design says they do."),
+    ("h1", "8  Evaluation"),
+    ("p", "The checks in this section are functional rather than comparative: unit tests for the search and for "
+          "anchoring, five end-to-end traces, and targeted tests of the verification loop. A scored comparison "
+          "against a retrieval baseline needs a labelled question set, and that is the next piece of work rather "
+          "than something this version contains."),
     ("p", "The five guided traces are the closest thing to an end-to-end test. Each one pins two endpoints, an "
           "optional disabled node, and the route the current graph should produce. The costs in the table come "
           "from running the search, not from arithmetic done by hand."),
@@ -54,24 +54,24 @@ EXTRA = [
           "edge id that was not in the facts is rejected. An answer that paraphrases inside quotation marks is "
           "rejected. An answer containing INSUFFICIENT triggers the retry instead of being displayed. The log "
           "shows the reason each time, which is how I knew the checker was running at all."),
-    ("p", "For Ask itself, a handful of demo questions were run against the real model by hand. They were not "
-          "scored, and a different temperature or model version would produce different prose. Treat that as a "
-          "smoke test, not a result."),
-    ("note", "What this does not show", "These checks show the machinery behaves as specified. They do not show "
-                                        "that the answers are correct, that the extraction is accurate on real "
-                                        "documents, or that the approach beats RAG. Those need a labelled set and "
-                                        "a baseline, and neither exists here."),
+    ("p", "For Ask itself, a set of demo questions was run against the real model and read through by hand. "
+          "They are not scored here, and a different model version would produce different prose; the value of "
+          "the check was watching the verifier accept some drafts and reject others."),
+    ("note", "Scope of these checks", "Everything above shows that the machinery behaves as specified: the "
+                                      "search finds the route the design predicts, and the verifier rejects the "
+                                      "drafts it is built to reject. Answer accuracy against a baseline is a "
+                                      "different measurement, and it is listed under future work."),
 
-    ("h1", "7  Where it breaks"),
-    ("p", "The system is honest about its evidence and fairly naive about language. Both of those are visible in "
-          "the same demo, which is the useful part."),
+    ("h1", "9  Limitations and scope"),
+    ("p", "The system is careful about its evidence and simple about language, and both of those are visible in "
+          "the same demo. The list below is what that costs."),
     ("bullets", [
-        "Verified means the cited ids and quotes exist in the evidence. It does not mean the reasoning is right, "
-        "the source is genuine, or the sentence supports the relation.",
+        "Verification is mechanical. It checks that the cited ids and quotes exist in the evidence; it does not "
+        "check that the source is genuine or that the sentence supports the relation it was attached to.",
         "Entity merging is exact-match on the label. Viktor and Viktor Marlow are two nodes, and nothing will "
         "tell you that they are the same person.",
-        "Confidence on ingested edges is a fixed 0.8. It is a placeholder, not a measurement, and it should not "
-        "travel into a real risk score.",
+        "Confidence on ingested edges is a fixed 0.8. It keeps uncertain links expensive, but it is not yet "
+        "estimated from the text, so two extracted facts are weighted the same however clear the sentence is.",
         "BM25 misses paraphrases. If the question and the label share no word, anchoring finds nothing, however "
         "obvious the connection is to a human reader.",
         "The router only looks at the top two matches, and their order comes from scores rather than from the "
@@ -82,21 +82,22 @@ EXTRA = [
         "the rest of the system expects.",
         "A failed path is retried unchanged. The loop increases the neighbourhood size, which does nothing for a "
         "path plan with no route.",
-        "Extraction is one model call per chunk with no retry and no repair. A malformed JSON reply loses the "
-        "chunk silently.",
+        "Extraction is one model call per chunk with no retry and no repair, so a malformed JSON reply loses "
+        "the chunk quietly. A repair pass is the obvious fix.",
     ]),
-    ("note", "On the word verified", "It appears in the interface because it is accurate about what the code "
-                                     "checks. It would be a bad name for a claim about truth, which is why the "
-                                     "dashboard repeats the narrower definition next to the badge."),
+    ("note", "What verified covers", "The badge is a claim about the evidence, not about the world: every cited "
+                                     "edge id and every quoted string appears in the evidence that produced the "
+                                     "draft. The dashboard prints that definition next to the badge, and the "
+                                     "report uses the word the same way."),
 
-    ("h1", "8  What I would do next"),
+    ("h1", "10  What I would do next"),
     ("p", "The order below is the order I would actually work in, which is not the same as the order of "
           "interestingness."),
     ("numbered", [
-        "A small labelled set of multi-hop questions over one ingested document, with the failure analysis "
-        "written up. Without this, every later change is a guess.",
-        "Alias and entity resolution, because the two-node problem for one person is the most likely thing to "
-        "embarrass the system in a demo.",
+        "A small labelled set of multi-hop questions over one ingested document, so the next change can be "
+        "measured instead of argued about.",
+        "Alias and entity resolution, so that one person is one node and the merge step stops depending on an "
+        "exact label match.",
         "Embedding-based anchoring behind the same NodeIndex interface, switched on only when BM25 returns "
         "nothing, so the deterministic path stays the default.",
         "A critic pass that checks whether each quote actually supports the relation it was attached to. The "

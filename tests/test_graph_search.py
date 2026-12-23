@@ -10,7 +10,6 @@ from traceline.storage.graph_store import GraphStore
 
 
 def build(nodes, edges):
-    """edges: list of (id, source, target, confidence)"""
     g = GraphStore()
     for n in nodes:
         g.add_node(Node(id=n, label=n, type="thing"))
@@ -33,7 +32,6 @@ def viktor():
 
 
 def check_consistent(g, result):
-    """A found path must be internally consistent."""
     assert len(result.path_edges) == len(result.path_nodes) - 1
     total = sum(1.0 / g.get_edge(e).confidence for e in result.path_edges)
     assert result.total_cost == pytest.approx(total)

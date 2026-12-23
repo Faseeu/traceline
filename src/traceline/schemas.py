@@ -4,8 +4,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Evidence(BaseModel):
-    """One piece of proof for an edge: where it came from and what it said."""
-
     model_config = ConfigDict(frozen=True)
     chunk_id: str
     quote: str = ""

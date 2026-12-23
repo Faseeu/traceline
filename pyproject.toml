@@ -1,9 +1,9 @@
 [project]
 name = "traceline"
 version = "0.1.0"
-description = "Add your description here"
+description = "Graph-based question answering with quote-checked, cited answers"
 readme = "README.md"
-authors = [{ name = "Faseeu", email = "faseuu92@gmail.com" }]
+authors = [{ name = "Faseeh ur Rehman", email = "faseuu92@gmail.com" }]
 requires-python = ">=3.12"
 dependencies = [
     "groq>=1.7.0",
@@ -13,9 +13,6 @@ dependencies = [
     "rank-bm25>=0.2.2",
     "rapidfuzz>=3.14.0",
 ]
-
-[project.scripts]
-traceline = "traceline:main"
 
 [project.optional-dependencies]
 ui = ["nicegui>=4.2.0,<5", "pyvis>=0.3.2"]
