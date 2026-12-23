@@ -168,6 +168,7 @@ a course report written from the source. Motivation, the six steps, the design d
 what they cost, the build phases, and an honest account of what was tested and what was not.
 Two original figures and the five traced routes, with the costs the search actually returns.
 
-The same folder holds `public/traceline-submission.zip`, the source bundle for handing in:
-`src/`, `interfaces/`, the demo data, `pyproject.toml`, `uv.lock`, this README and the
-report. No tests, no documentation site, no build scripts.
+The same folder holds `public/traceline-submission.zip`, the whole repository in one
+archive: `src/`, `interfaces/`, `data/`, `docs/`, `public/`, the packaging files, this
+README and the report. Tests, the report build scripts, caches, dotfiles and the licence
+are left out.
