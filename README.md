@@ -163,6 +163,7 @@ Every page has an **Export** action for PDF and EPUB. The hidden
 [project guide](docs/project-guide.mdx) collects all pages into one document for a single
 PDF; open it and choose **Export → Export to PDF**.
 
-Alongside the site, the repository ships [`public/traceline-handbook.pdf`](public/traceline-handbook.pdf):
-a 23-page desk reference written from the source, with a cover, contents, running heads,
-and nine original vector figures — not a printout of the website.
+Alongside the site, the repository ships [`public/traceline-report.docx`](public/traceline-report.docx):
+a course report written from the source. Motivation, the six steps, the design decisions and
+what they cost, the build phases, and an honest account of what was tested and what was not.
+Two original figures and the five traced routes, with the costs the search actually returns.
