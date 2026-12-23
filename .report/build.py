@@ -239,7 +239,7 @@ def title_page(doc):
     para_border(rule, ("bottom",), sz=12, color="0F4C4C", space=1)
     rule.paragraph_format.right_indent = Cm(10.5)
 
-    for label, value in (("AUTHOR", "[your name]"),
+    for label, value in (("AUTHOR", "Faseeh ur Rehman"),
                          ("COURSE", "CMPC-5207 Artificial Intelligence"),
                          ("DATE", "December 2026")):
         p = doc.add_paragraph()
