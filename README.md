@@ -124,6 +124,20 @@ cp .env.example .env            # then set GROQ_API_KEY (needed only for Ask and
 uv run python -m interfaces.dashboard
 ```
 
+`uv` is the shortest route. With pip, the steps are a virtual environment plus the `ui`
+extra:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate           # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -e ".[ui]"
+python -m interfaces.dashboard
+```
+
+On Windows, create the environment with `py -3.12 -m venv .venv`, activate with
+`.\venv\Scripts\activate.bat` in Command Prompt, and copy the env file with `copy`
+instead of `cp`. `python --version` must report 3.12 or newer.
+
 Open the local URL printed by NiceGUI (by default `http://localhost:8000`; in a remote
 workspace, use the platform's forwarded preview URL). The guided case and graph browsing
 work without `GROQ_API_KEY`; asking a natural-language question or building from pasted

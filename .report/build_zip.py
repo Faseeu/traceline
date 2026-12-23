@@ -14,6 +14,7 @@ SKIP_DIRS = {".git", ".report", "tests", "node_modules", "__pycache__", ".pytest
 SKIP_FILES = {"LICENSE", "traceline-submission.zip", "README.md"}
 SKIP_SUFFIXES = {".pyc", ".mdx"}
 SKIP_NAMES = {"meta.ts", "blume.config.ts", "package.json"}
+SKIP_PATHS = {"public/traceline-report.docx"}
 
 DOCS_SECTION = """## Documentation
 
@@ -40,6 +41,11 @@ def zip_readme(text):
     end = text.index("Alongside the site,")
     text = text[:start] + DOCS_SECTION + text[end:]
     text = text.replace("Alongside the site, the repository ships", "The repository also ships")
+    text = text.replace("[`public/traceline-report.docx`](public/traceline-report.docx)",
+                        "[`traceline-report.docx`](traceline-report.docx)")
+    text = text.replace(
+        "cp .env.example .env            # then set GROQ_API_KEY (needed only for Ask and pasted-text ingestion)",
+        "# create .env at the repo root with GROQ_API_KEY=... (needed only for Ask and pasted-text ingestion)")
     return text
 
 
@@ -54,6 +60,8 @@ def repo_files():
         if not path.is_file():
             continue
         if path.name in SKIP_FILES or path.name in SKIP_NAMES:
+            continue
+        if str(rel).replace("\\", "/") in SKIP_PATHS:
             continue
         if path.suffix in SKIP_SUFFIXES:
             continue
@@ -72,6 +80,7 @@ def main():
             z.write(ROOT / rel, f"traceline/{rel}")
         for doc in docs:
             z.write(doc, f"traceline/docs/{doc.name}")
+        z.write(ROOT / "public" / "traceline-report.docx", "traceline/traceline-report.docx")
         z.writestr("traceline/README.md", readme)
 
     with zipfile.ZipFile(OUT) as z:
