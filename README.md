@@ -169,6 +169,6 @@ what they cost, the build phases, and an honest account of what was tested and w
 Two original figures and the five traced routes, with the costs the search actually returns.
 
 The same folder holds `public/traceline-submission.zip`, the whole repository in one
-archive: `src/`, `interfaces/`, `data/`, `docs/`, `public/`, the packaging files, this
-README and the report. Tests, the report build scripts, caches, dotfiles and the licence
-are left out.
+archive: `src/`, `interfaces/`, `data/`, `docs/` (as three DOCX volumes), `public/`, the
+packaging files, this README and the report. Tests, the report build scripts, caches,
+dotfiles and the licence are left out.
