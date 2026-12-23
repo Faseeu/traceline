@@ -17,19 +17,63 @@ search.
 
 ## Install and run
 
-From the repository root:
+Three routes to the same dashboard. Pick the toolchain you already use; each one starts at
+the repository root and ends at `http://localhost:8000`.
+
+### With uv (Linux, macOS, Windows)
 
 ```sh
+cd traceline
 uv sync --extra ui
 uv run python -m interfaces.dashboard
 ```
+
+`uv sync` creates `.venv` and installs the versions in `uv.lock`, which is the combination
+the test suite ran against.
+
+### With pip on Linux or macOS
+
+```sh
+cd traceline
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[ui]"
+python -m interfaces.dashboard
+```
+
+### With pip on Windows
+
+PowerShell:
+
+```powershell
+cd traceline
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[ui]"
+python -m interfaces.dashboard
+```
+
+Command Prompt uses `.venv\Scripts\activate.bat` instead of the PowerShell script. If the
+execution policy blocks `Activate.ps1`, either allow it for that session with
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, or skip activation and call
+the interpreter directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m interfaces.dashboard
+```
+
+The `-e` flag installs the project in editable mode, which is what makes `traceline`
+importable without setting `PYTHONPATH`. If `py` is not on PATH, use `python` in its place
+and check `python --version` first; it must report 3.12 or newer.
 
 The server binds to `0.0.0.0:8000` by default. Open `http://localhost:8000`, or use your
 workspace's forwarded preview URL if you are running remotely.
 
 :::tip[Missing UI packages?]
 `ModuleNotFoundError: No module named 'nicegui'` means the `ui` extra was not installed.
-Re-run `uv sync --extra ui` from the repository root.
+Re-run `uv sync --extra ui`, or `pip install -e ".[ui]"` if you installed with pip.
 :::
 
 ## Choose a view
@@ -48,22 +92,19 @@ restrict traversal to edge direction. Neither edits the stored graph.
 
 ## Optional: enable Groq
 
-Two features call the Groq API: free-form **Ask** and **pasted-text ingestion**. Put the
-key in a `.env` file at the repository root, or export it in the server environment:
+Two features call the Groq API: free-form **Ask** and **pasted-text ingestion**. The key can
+live in a `.env` file at the repository root, or in the environment of the server process:
 
-```sh
-cp .env.example .env                  # then set GROQ_API_KEY inside
-uv run python -m interfaces.dashboard
-```
+| Where | How |
+| --- | --- |
+| `.env` file | Create `.env` at the repository root and set `GROQ_API_KEY` inside. |
+| Linux / macOS | `export GROQ_API_KEY="your-key"` |
+| Windows PowerShell | `$env:GROQ_API_KEY = "your-key"` |
+| Windows Command Prompt | `set GROQ_API_KEY=your-key` |
 
-```sh
-export GROQ_API_KEY="your-key"        # macOS / Linux
-$env:GROQ_API_KEY = "your-key"        # PowerShell
-uv run python -m interfaces.dashboard
-```
-
-`.env` is read once at startup and never leaves your machine; a real environment variable
-wins over it. `GROQ_MODEL` is optional and defaults to `openai/gpt-oss-20b`.
+Then start the dashboard as usual. `.env` is read once at startup and never leaves your
+machine; a real environment variable wins over it. `GROQ_MODEL` is optional and defaults to
+`openai/gpt-oss-20b`.
 
 :::warning[Data leaves your machine]
 Ask sends the question and selected graph-evidence lines to Groq. Pasted-text ingestion
@@ -88,7 +129,7 @@ and anchoring behavior. `lint-imports` enforces that the core never imports the 
 | Symptom | Fix |
 | --- | --- |
 | `No module named 'nicegui'` | Install the extra: `uv sync --extra ui`. |
-| Port 8000 already in use | Override it: `PORT=8080 uv run python -m interfaces.dashboard`. |
+| Port 8000 already in use | Prefix the command: `PORT=8080` on Linux/macOS, or `$env:PORT=8080` in PowerShell. |
 | Preview URL not reachable | Keep `HOST=0.0.0.0` (the default) and use the platform's forwarded URL. |
 | Ask returns a key error | Set `GROQ_API_KEY` in the environment of the server process, then restart. |
 | Demo graph missing | Run the command from the repository root so `data/demo/case_large.json` resolves. |

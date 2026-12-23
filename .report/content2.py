@@ -111,13 +111,43 @@ EXTRA = [
           "is a convenience. The chain is the answer."),
 
     ("h1", "Appendix: running it"),
-    ("p", "The dashboard is a NiceGUI app. Python 3.12 or newer, uv for dependencies, and no key unless you want "
-          "Ask or pasted-text ingestion."),
-    ("code", "uv sync --extra ui\nuv run python -m interfaces.dashboard\n# http://localhost:8000"),
-    ("p", "Both searches and all five guided traces work offline. For Ask, put GROQ_API_KEY in a .env file at the "
-          "repository root or export it in the server environment. GROQ_MODEL is optional and defaults to "
-          "openai/gpt-oss-20b. HOST and PORT exist if 0.0.0.0:8000 is not what you want."),
-    ("p", "If the key badge stays amber after a restart, the process is not seeing the variable. The Test key "
-          "button reports the actual error from the provider, which is usually more specific than anything the "
-          "UI could guess."),
+    ("lead", "Python 3.12 or newer, and a choice between two toolchains. Both routes reach the same "
+             "dashboard at http://localhost:8000; the differences are the activation script and the shell "
+             "syntax for a key."),
+
+    ("h2", "A.1  uv, on any system"),
+    ("p", "uv reads pyproject.toml and uv.lock, creates .venv and installs the exact versions the tests ran "
+          "against. It is the route used during development, and the shortest one on every platform."),
+    ("code", "cd traceline\nuv sync --extra ui\nuv run python -m interfaces.dashboard"),
+
+    ("h2", "A.2  pip on Linux or macOS"),
+    ("p", "A virtual environment keeps the project out of the system Python. The -e flag installs in editable "
+          "mode, which is what makes traceline importable without setting PYTHONPATH."),
+    ("code", "cd traceline\npython3 -m venv .venv\nsource .venv/bin/activate\n"
+             "python -m pip install --upgrade pip\npip install -e \".[ui]\"\n"
+             "python -m interfaces.dashboard"),
+
+    ("h2", "A.3  pip on Windows"),
+    ("p", "PowerShell uses a different activation script from bash, and the launcher is py rather than "
+          "python3. Everything after activation is the same four commands."),
+    ("code", "cd traceline\npy -3.12 -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\n"
+             "python -m pip install --upgrade pip\npip install -e \".[ui]\"\n"
+             "python -m interfaces.dashboard"),
+    ("p", "In Command Prompt the script is .venv\\Scripts\\activate.bat. If the execution policy refuses "
+          "Activate.ps1, allow it for that session with Set-ExecutionPolicy -Scope Process -ExecutionPolicy "
+          "Bypass, or skip activation and call .\\.venv\\Scripts\\python.exe -m interfaces.dashboard "
+          "directly. If pip cannot build an editable install, pip install \".[ui]\" works as well; re-run it "
+          "after changing the code."),
+
+    ("h2", "A.4  Keys, ports and shells"),
+    ("p", "The dashboard runs offline except for Ask and pasted-text ingestion. Both need GROQ_API_KEY, and the "
+          "syntax for setting it differs by shell:"),
+    ("table", ["Task", "Linux / macOS", "Windows PowerShell"], [
+        ["Set the key", "export GROQ_API_KEY=...", "$env:GROQ_API_KEY = \"...\""],
+        ["Change the port", "PORT=8080 python -m ...", "$env:PORT=8080; python -m ..."],
+    ], [3.4, 6.2, 6.6]),
+    ("p", "A .env file at the repository root works on both platforms and is read once at startup; a real "
+          "environment variable wins over it. GROQ_MODEL is optional and defaults to openai/gpt-oss-20b. If the "
+          "key badge stays amber after a restart, the process is not seeing the variable; the Test key button "
+          "reports the provider's actual error."),
 ]

@@ -33,7 +33,6 @@ description: Where each responsibility lives, what the tests cover, and the docu
 │   └── test_anchoring.py          BM25 / fuzzy anchoring cases
 ├── docs/                          Blume content (MDX pages + meta.ts)
 ├── public/                        Logo and hero illustration
-├── check.py                       Manual smoke script (requires Groq)
 ├── blume.config.ts                Documentation site config
 ├── package.json                   Documentation toolchain
 └── pyproject.toml                 Dependencies and import contracts
@@ -105,9 +104,8 @@ guarantees:
   loads the demo JSON itself because the engine constructor takes a loaded graph.
 - **Narrow verification.** Citation/quote checks are string-based and do not validate
   sources or claims.
-- **Console script.** `pyproject.toml` declares `traceline = "traceline:main"`, but the
-  package does not currently expose `main`. Use the module entry points documented here
-  (`python -m interfaces.dashboard`, `python check.py`) instead.
+- **Module entry point.** There is no console script; start the dashboard with
+  `python -m interfaces.dashboard` from the repository root.
 - **Single provider.** Groq is the only implemented LLM backend; `ask()` itself accepts any
   compatible callable.
 
