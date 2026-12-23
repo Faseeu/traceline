@@ -167,3 +167,7 @@ Alongside the site, the repository ships [`public/traceline-report.docx`](public
 a course report written from the source. Motivation, the six steps, the design decisions and
 what they cost, the build phases, and an honest account of what was tested and what was not.
 Two original figures and the five traced routes, with the costs the search actually returns.
+
+The same folder holds `public/traceline-submission.zip`, the source bundle for handing in:
+`src/`, `interfaces/`, the demo data, `pyproject.toml`, `uv.lock`, this README and the
+report. No tests, no documentation site, no build scripts.

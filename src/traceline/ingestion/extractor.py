@@ -36,7 +36,6 @@ def _norm(s: str) -> str:
 
 
 def extract_triples(chunk: str, llm: Callable[[str, str], str]) -> list[dict]:
-    """Ask the model for triples; keep only well-formed ones whose quote is in the chunk."""
     raw = llm(SYSTEM, chunk)
     start, end = raw.find("["), raw.rfind("]")
     if start == -1 or end <= start:

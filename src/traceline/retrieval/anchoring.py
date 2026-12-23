@@ -21,13 +21,10 @@ def tokenize(text: str) -> list[str]:
 
 
 def node_text(node: Node) -> str:
-    """The text BM25 sees for a node. Label only, for now."""
     return node.label
 
 
 class NodeIndex:
-    """Index node labels for BM25 ranking and RapidFuzz typo-tolerant matching."""
-
     def __init__(self, graph: GraphStore, *, k1: float = 1.5, b: float = 0.75):
         self._ids: list[str] = []
         self._labels: list[str] = []
@@ -41,7 +38,6 @@ class NodeIndex:
         self._token_sets = [set(toks) for toks in corpus]
 
     def search(self, question: str, top_k: int = 5) -> list[tuple[str, float]]:
-        """Return the best BM25 and RapidFuzz node matches, highest score first."""
         if self._bm25 is None:
             return []
         tokens = tokenize(question)

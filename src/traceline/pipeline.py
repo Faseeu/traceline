@@ -31,8 +31,6 @@ class AskResult:
 
 
 class TracelineEngine:
-    """The one entry point interfaces use."""
-
     def __init__(self, graph: GraphStore):
         self._graph = graph
         self._index = NodeIndex(graph)  # built once, reused by every query

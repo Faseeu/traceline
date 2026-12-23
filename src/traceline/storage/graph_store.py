@@ -16,11 +16,9 @@ class GraphStore:
         return n
 
     def edges(self) -> list[Edge]:
-
         return list(self._edges.values())
 
     def add_node(self, node: Node):
-
         self._g.add_node(node.id, data=node)
 
     def add_edge(self, edge: Edge) -> None:  # raises if source/target missin
